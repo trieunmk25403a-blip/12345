@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thành Phố Tôi - Tên Gọi Tự Hào</title>
+    <link rel="icon" type="image/png" href="Huy_Hiệu_Đoàn.png">
+    <meta name="description" content="Khám phá các xã, phường mới của TP. Hồ Chí Minh sau sáp nhập - Kết nối cộng đồng, phát triển tương lai.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <link rel="stylesheet" href="home.css?v=3">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="logo.png" alt="Logo" class="logo-img">
+                <div class="logo-text">
+                    <strong>CÔNG TRÌNH THANH NIÊN</strong>
+                </div>
+            </div>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#hero" class="active">Trang chủ</a></li>
+                <li><a href="#gioi-thieu">Giới thiệu</a></li>
+                <li><a href="hcm_map.html">Bản đồ</a></li>
+                <li><a href="#kham-pha">Khám phá</a></li>
+                <li><a href="#tin-tuc">Tin tức</a></li>
+                <li><a href="#lien-he">Liên hệ</a></li>
+            </ul>
+            <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <img src="3.jpg" alt="Hero Banner" class="hero-bg-img" id="hero-bg-img">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="banner-edit-overlay" onclick="changeBanner()"><i class="fas fa-camera"></i> Đổi ảnh bìa</div>
+        <div class="hero-content">
+            <h1 class="hero-title" id="hero-title" data-editable="hero-title" data-edit-label="Tiêu đề">THÀNH PHỐ TÔI<br>TÊN GỌI TỰ HÀO</h1>
+            <p class="hero-subtitle" id="hero-subtitle" data-editable="hero-subtitle" data-edit-label="Mô tả ngắn">Khám phá các xã, phường mới của TP. Hồ Chí Minh sau sáp nhập - Kết nối cộng đồng, phát triển tương lai.</p>
+            <div class="hero-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="hero-search-input" placeholder="Nhập tên xã, phường, đặc khu cần tìm...">
+                <button onclick="doSearch()">Tìm kiếm</button>
+                <div class="hero-suggestions" id="hero-suggestions"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-section" id="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card" id="stat-wards">
+                <div class="stat-icon"><i class="fas fa-map-marked-alt"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">ĐƠN VỊ HÀNH CHÍNH</span>
+                    <span class="stat-value" id="stat-ward-count" data-editable="stat-ward-count" data-edit-label="Số phường">168</span>
+                    <span class="stat-desc">xã, phường, đặc khu</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-pop">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">DÂN SỐ</span>
+                    <span class="stat-desc">khoảng</span>
+                    <span class="stat-value" id="stat-pop-value" data-editable="stat-pop-value" data-edit-label="Dân số">9.345.000+</span>
+                    <span class="stat-unit">người</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-area">
+                <div class="stat-icon"><i class="fas fa-city"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">DIỆN TÍCH</span>
+                    <span class="stat-desc">khoảng</span>
+                    <span class="stat-value" id="stat-area-value" data-editable="stat-area-value" data-edit-label="Diện tích">2.095 km²</span>
+                    <span class="stat-unit">km²</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-hq">
+                <div class="stat-icon"><i class="fas fa-landmark"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">TRỤ SỞ CHÍNH</span>
+                    <span class="stat-value" id="stat-hq-value" data-editable="stat-hq-value" data-edit-label="Trụ sở">UBND TP.HCM</span>
+                    <span class="stat-desc">(Hiện hữu)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GIỚI THIỆU + MAP -->
+    <section class="intro-section" id="gioi-thieu">
+        <div class="intro-grid">
+            <div class="intro-map-col" style="position: relative; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+                <div id="overview-map" style="width: 100%; height: 100%; min-height: 450px;"></div>
+                <button class="map-fullview-btn" onclick="window.location.href='hcm_map.html'">
+                    <i class="fas fa-expand"></i> Xem toàn thành phố
+                </button>
+            </div>
+            <div class="intro-text-col">
+                <div class="intro-badge">CHÀO MỪNG ĐẾN VỚI</div>
+                <h2 class="intro-heading" id="intro-heading" data-editable="intro-heading" data-edit-label="Tiêu đề giới thiệu">Thành Phố Hồ Chí Minh</h2>
+                <div class="intro-body" id="intro-body" data-editable="intro-body" data-edit-label="Nội dung giới thiệu">
+                    <p>Sau sáp nhập, TP. Hồ Chí Minh mới được hình thành từ việc hợp nhất TP. Hồ Chí Minh, Bình Dương và Bà Rịa – Vũng Tàu, trở thành siêu đô thị hàng đầu Việt Nam.</p>
+                    <ul class="intro-features">
+                        <li><i class="fas fa-check-circle"></i> Không gian phát triển rộng lớn</li>
+                        <li><i class="fas fa-check-circle"></i> Hạ tầng đồng bộ, hiện đại</li>
+                        <li><i class="fas fa-check-circle"></i> Kết nối vùng mạnh mẽ</li>
+                        <li><i class="fas fa-check-circle"></i> Tương lai bền vững, thịnh vượng</li>
+                    </ul>
+                </div>
+                <a href="hcm_map.html" class="intro-cta">Tìm hiểu thêm <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- KHÁM PHÁ -->
+    <section class="explore-section" id="kham-pha">
+        <h2 class="section-title">KHÁM PHÁ THÀNH PHỐ</h2>
+        <div class="explore-grid">
+            <div class="explore-card" onclick="window.location.href='hcm_map.html'">
+                <div class="explore-icon"><i class="fas fa-map"></i></div>
+                <h3>BẢN ĐỒ HÀNH CHÍNH</h3>
+                <p>Khám phá bản đồ các xã phường mới của TP. HCM sau sáp nhập</p>
+                <span class="explore-link">Xem bản đồ <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="explore-card" onclick="scrollToSection('gioi-thieu')">
+                <div class="explore-icon"><i class="fas fa-book-open"></i></div>
+                <h3>GIỚI THIỆU ĐỊA PHƯƠNG</h3>
+                <p>Tìm hiểu về lịch sử, văn hóa, kinh tế các xã phường mới</p>
+                <span class="explore-link">Khám phá <i class="fas fa-arrow-right"></i></span>
+            </div>
+            <div class="explore-card" onclick="scrollToSection('tin-tuc')">
+                <div class="explore-icon"><i class="fas fa-newspaper"></i></div>
+                <h3>TIN TỨC & SỰ KIỆN</h3>
+                <p>Cập nhật tin tức, sự kiện nổi bật của thành phố</p>
+                <span class="explore-link">Xem tin tức <i class="fas fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ĐỊA PHƯƠNG NỔI BẬT -->
+    <section class="featured-section" id="dia-phuong">
+        <h2 class="section-title">ĐỊA PHƯƠNG NỔI BẬT</h2>
+        <div class="featured-wrapper">
+            <button class="carousel-btn prev" onclick="slideCarousel(-1)"><i class="fas fa-chevron-left"></i></button>
+            <div class="featured-track" id="featured-track"></div>
+            <button class="carousel-btn next" onclick="slideCarousel(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </section>
+
+    <!-- TIN TỨC -->
+    <section class="news-section" id="tin-tuc">
+        <h2 class="section-title">TIN TỨC & SỰ KIỆN</h2>
+        <div class="news-grid" id="news-grid">
+            <p class="no-data-msg">Chưa có tin tức. Hãy nhập dữ liệu từ file Excel.</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" id="lien-he">
+        <div class="footer-grid">
+            <div class="footer-col footer-brand-col">
+                <div class="footer-brand-row">
+                    <img src="logo.png" alt="Logo Đoàn" class="footer-logo">
+                    <div class="footer-brand-text">
+                        <strong>ĐOÀN TRƯỜNG ĐẠI HỌC KINH TẾ - LUẬT</strong>
+                        <span>UEL'S HO CHI MINH COMMUNIST YOUTH UNION</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>MẠNG XÃ HỘI</h4>
+                <ul>
+                    <li><a href="https://www.facebook.com/share/183m2v3bUu/?mibextid=wwXIfr" target="_blank"><i class="fab fa-facebook fa-fw"></i> Facebook</a></li>
+                    <li><a href="https://www.instagram.com/youth.uel?igsh=cTdxNTM4Zm9reXFz" target="_blank"><i class="fab fa-instagram fa-fw"></i> Instagram</a></li>
+                    <li><a href="https://www.tiktok.com/@teuthichdichoi?_r=1&_t=ZS-96FGmI2q6i8" target="_blank"><i class="fab fa-tiktok fa-fw"></i> TikTok</a></li>
+                    <li><a href="https://mail.google.com/mail/?view=cm&to=doanthanhnien@uel.edu.vn" target="_blank"><svg class="gmail-icon" viewBox="52 42 88 66" xmlns="http://www.w3.org/2000/svg"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg> Email</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>THÔNG TIN LIÊN HỆ</h4>
+                <ul class="contact-list">
+                    <li><i class="fas fa-phone"></i> <span>(028) 3 7244 555 Exp: 6391, 6395</span></li>
+                    <li><i class="fas fa-envelope"></i> <span>doanthanhnien@uel.edu.vn</span></li>
+                    <li><i class="fas fa-map-marker-alt"></i> <span>Phòng A.210, 669 Đỗ Mười, Khu phố 13, phường Linh Xuân, TP. Hồ Chí Minh</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Đoàn Trường Đại học Kinh tế - Luật, ĐHQG-HCM.</p>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfq2yvia6Z81DA4KplSHLJK7GHzSx1DG3R1PORqEEgLFkH7dQ/viewform?usp=publish-editor" target="_blank" class="feedback-fab" title="Gửi góp ý"><i class="fas fa-comment-dots"></i> Góp ý</a>
+        </div>
+    </footer>
+
+    <!-- Fixed scroll-to-top -->
+    <button class="scroll-top-fab" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Về đầu trang"><i class="fas fa-arrow-up"></i></button>
+
+
+    <!-- ADMIN FLOATING EDIT BUTTON -->
+    <button class="admin-fab" id="admin-fab" title="Chỉnh sửa trang" style="display:none">
+        <i class="fas fa-pen"></i>
+    </button>
+
+    <!-- ADMIN TOOLBAR (hiện khi đang edit) -->
+    <div class="admin-toolbar" id="admin-toolbar" style="display:none">
+        <span class="toolbar-label"><i class="fas fa-edit"></i> Đang chỉnh sửa</span>
+        
+        <div class="toolbar-wards" style="display: flex; gap: 8px;">
+            <button class="toolbar-btn btn-banner" onclick="changeCardImage('phuongsaigontphcm', 0)"><i class="fas fa-camera"></i> Sài Gòn</button>
+            <button class="toolbar-btn btn-banner" onclick="changeCardImage('phuongbenthanhtphcm', 1)"><i class="fas fa-camera"></i> Bến Thành</button>
+            <button class="toolbar-btn btn-banner" onclick="changeCardImage('phuongvungtautphcm', 2)"><i class="fas fa-camera"></i> Vũng Tàu</button>
+            <button class="toolbar-btn btn-banner" onclick="changeCardImage('phuongxuanhoatphcm', 3)"><i class="fas fa-camera"></i> Xuân Hòa</button>
+            <button class="toolbar-btn btn-banner" onclick="changeCardImage('phuongbinhduongtphcm', 4)"><i class="fas fa-camera"></i> Bình Dương</button>
+
+        </div>
+
+        <div class="toolbar-actions">
+            <button class="toolbar-btn btn-banner" onclick="changeBanner()"><i class="fas fa-image"></i> Đổi ảnh bìa</button>
+            <button class="toolbar-btn btn-save" onclick="saveEdits()"><i class="fas fa-save"></i> Lưu</button>
+            <button class="toolbar-btn btn-cancel" onclick="cancelEdits()"><i class="fas fa-times"></i> Hủy</button>
+            <button class="toolbar-btn btn-logout" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN POPUP -->
+    <div class="admin-login-overlay" id="admin-login-overlay">
+        <div class="admin-login-card">
+            <button class="admin-login-close" onclick="document.getElementById('admin-login-overlay').classList.remove('active')">&times;</button>
+            <div class="admin-login-icon"><i class="fas fa-user-shield"></i></div>
+            <h3>Đăng nhập Admin</h3>
+            <p class="admin-login-sub">Đăng nhập để chỉnh sửa nội dung trang</p>
+            <input type="text" id="fab-login-user" placeholder="Tài khoản" autocomplete="off">
+            <input type="password" id="fab-login-pass" placeholder="Mật khẩu" autocomplete="off">
+            <div class="admin-login-error" id="fab-login-error"></div>
+            <button class="admin-login-submit" onclick="fabLogin()">Đăng nhập</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="home.js?v=18"></script>
+
+    <!-- Scroll-spy: highlight active nav link on scroll -->
+    <script>
+    (function() {
+        const sections = document.querySelectorAll('section[id], footer[id]');
+        const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(function(link) {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#' + id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, {
+            rootMargin: '-30% 0px -60% 0px'
+        });
+
+        sections.forEach(function(section) {
+            observer.observe(section);
+        });
+    })();
+    </script>
+</body>
+</html>

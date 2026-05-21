@@ -1,0 +1,4308 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản đồ Tương tác 168 Phường/Xã TP.HCM</title>
+    <link rel="icon" type="image/png" href="Huy_Hiệu_Đoàn.png">
+    <!-- FontAwesome cho Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <!-- SheetJS for Excel import -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <style>
+        /* =========================================
+           GLOBAL STYLES
+           ========================================= */
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fa;
+            overflow: hidden;
+            /* Prevent body scroll, handle scroll in detail view */
+        }
+
+        /* NAVBAR - Synced with homepage */
+        :root {
+            --hh: 70px;
+            --primary: #1a56a8;
+            --primary-dark: #0d3b7a;
+            --primary-light: #e8f0fe;
+            --text-dark: #1a2332;
+            --text-medium: #4a5568;
+            --text-light: #7f8c8d;
+            --border: #e2e8f0;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 3000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 2px 8px rgba(26, 86, 168, 0.08);
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 57px;
+            height: 57px;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: row;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .logo-text strong {
+            display: block;
+            font-size: 1.38rem;
+            color: var(--primary);
+            letter-spacing: 0.8px;
+            font-weight: 800;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 8px;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-medium);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        /* =========================================
+           PAGE HERO BANNER (matching homepage)
+           ========================================= */
+        .page-hero {
+            position: relative;
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: var(--hh);
+            overflow: visible;
+            background: linear-gradient(135deg, #1a56a8 0%, #0d3b7a 50%, #1a56a8 100%);
+        }
+
+        .page-hero .hero-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .page-hero .hero-bg-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 0.25;
+        }
+
+        .page-hero .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(26, 86, 168, 0.3) 0%, rgba(13, 59, 122, 0.1) 100%);
+        }
+
+        .page-hero .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 28px 30px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-hero .hero-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: white;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin: 0 0 16px;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .page-hero .hero-subtitle {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 20px;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .page-hero .hero-search {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 50px;
+            padding: 4px 4px 4px 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .page-hero .hero-search i {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-right: 12px;
+        }
+
+        .page-hero .hero-search input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            background: transparent;
+            padding: 8px 0;
+        }
+
+        .page-hero .hero-search button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 22px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .page-hero .hero-search button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .page-hero .hero-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            margin-top: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            box-shadow: 0 15px 50px rgba(26, 86, 168, 0.12);
+            display: none;
+            z-index: 5000;
+        }
+
+        .page-hero .hero-suggestions.active {
+            display: block;
+        }
+
+        .page-hero .hero-suggestions div {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .page-hero .hero-suggestions div i {
+            color: var(--primary);
+        }
+
+        .page-hero .hero-suggestions div:hover {
+            background: var(--primary-light);
+        }
+
+        /* Detail hero variant */
+        .page-hero.detail-hero-banner {
+            min-height: 200px;
+        }
+
+        .page-hero.detail-hero-banner .hero-content {
+            padding: 35px 30px;
+        }
+
+        .page-hero.detail-hero-banner .hero-title {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .page-hero.detail-hero-banner .hero-label {
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .page-hero.detail-hero-banner .hero-subtitle {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        /* =========================================
+           MÀN HÌNH 1: BẢN ĐỒ TỔNG QUAN
+           ========================================= */
+        #map-view {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - var(--hh) - 160px);
+            box-sizing: border-box;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* GPS LOCATE BUTTON */
+        .gps-locate-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 15px;
+            z-index: 1000;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            color: #333;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .gps-locate-btn:hover {
+            background: #2196F3;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .gps-locate-btn.locating {
+            background: #2196F3;
+            color: white;
+            animation: gpsPulse 1s infinite;
+        }
+
+        .gps-locate-btn.locating i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes gpsPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 12px rgba(33, 150, 243, 0);
+            }
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .gps-marker-pulse {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(33, 150, 243, 0.3);
+            border: 3px solid #2196F3;
+            animation: gpsPulse 2s infinite;
+        }
+
+        /* LAYER CONTROLS */
+        .leaflet-top.leaflet-right {
+            margin-top: 10px;
+            margin-right: 15px;
+        }
+
+        /* Gom tất cả controls bottom-right thành 1 cột gọn */
+        .leaflet-bottom.leaflet-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            margin-bottom: 12px;
+            margin-right: 12px;
+        }
+
+        .leaflet-bottom.leaflet-right .leaflet-control {
+            margin: 0 !important;
+        }
+
+        .leaflet-control-layers {
+            border-radius: 8px !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15) !important;
+            border: none !important;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            padding: 6px;
+        }
+
+
+
+
+        /* NÚT HOME (MAP CONTROL) */
+        .leaflet-control-home {
+            background: white;
+            width: 34px;
+            height: 34px;
+            line-height: 34px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid rgba(0, 0, 0, 0.2);
+            color: #333;
+            margin-bottom: 10px !important;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+        }
+
+        .leaflet-control-home:hover {
+            background: #f4f4f4;
+        }
+
+        .leaflet-control-home i {
+            font-size: 16px;
+            line-height: 34px;
+        }
+
+        /* CUSTOM POP-UP */
+        .custom-popup-wrapper .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(26, 86, 168, 0.15);
+            border: 1px solid var(--border);
+        }
+
+        .custom-popup-wrapper .leaflet-popup-content {
+            margin: 0;
+            width: 200px !important;
+        }
+
+        .custom-popup-wrapper .leaflet-popup-close-button {
+            color: var(--text-light) !important;
+            top: 8px !important;
+            right: 10px !important;
+            font-size: 16px !important;
+        }
+
+        .custom-popup-wrapper .leaflet-popup-tip {
+            border-top-color: var(--primary-light);
+        }
+
+        .popup-header {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 14px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .cta-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 16px;
+            background: var(--bg-white);
+            color: var(--primary);
+            border: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            text-align: center;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            border-top: 1px solid var(--border);
+        }
+
+        .cta-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* TOOLTIP HOVER */
+        .custom-tooltip {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-weight: bold;
+        }
+
+        .custom-tooltip.leaflet-tooltip-top:before {
+            border-top-color: #2c3e50;
+        }
+
+        /* =========================================
+           MÀN HÌNH 2: TRANG CHI TIẾT (NEW LAYOUT)
+           ========================================= */
+        #detail-view {
+            position: absolute;
+            top: var(--hh);
+            left: 0;
+            width: 100%;
+            height: calc(100vh - var(--hh));
+            background: var(--bg-light);
+            /* f0f5fb from home.css */
+            z-index: 4000;
+            display: none;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* NÚT QUAY LẠI */
+        #back-btn {
+            position: sticky;
+            top: 0;
+            left: 0;
+            z-index: 4001;
+            width: 100%;
+            padding: 12px 30px;
+            background: var(--bg-white);
+            color: var(--primary);
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        #back-btn:hover {
+            background: var(--bg-light);
+            color: var(--primary-dark);
+        }
+
+        #back-btn i {
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+
+        /* DETAIL GRID LAYOUT */
+        .detail-grid-container {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .d-row {
+            display: grid;
+            gap: 24px;
+        }
+
+        /* ROW 1: Bản đồ + Tổng quan - tỉ lệ cân đối */
+        .d-row-1 {
+            grid-template-columns: 1.1fr 1fr;
+        }
+
+        /* ROW 2: Hạ tầng + Lịch sử - timeline chiếm nhiều hơn */
+        .d-row-2 {
+            grid-template-columns: 1fr 2fr;
+        }
+
+        .d-row-3 {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .d-row-3>.d-card {
+            flex: 1 1 auto;
+            min-width: 280px;
+        }
+
+        /* ROW 4: Media + Heritage */
+        .d-row-4 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .d-card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(26, 86, 168, 0.06);
+            border: 1px solid rgba(26, 86, 168, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+            transition: 0.3s;
+        }
+
+        .d-card:hover {
+            box-shadow: 0 6px 20px rgba(26, 86, 168, 0.1);
+        }
+
+        .d-card-header {
+            padding: 20px 24px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .d-card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .d-btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-medium);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .d-btn-outline:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .d-link {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .d-link:hover {
+            text-decoration: underline;
+        }
+
+        .d-card-body {
+            padding: 24px;
+            flex: 1;
+        }
+
+        .d-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        #mini-map {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+        }
+
+        .intro-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text-medium);
+            margin-bottom: 15px;
+        }
+
+        /* DATA HIGHLIGHTS */
+        .d-data-grid {
+            display: flex;
+            gap: 16px;
+        }
+
+        .d-data-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 15px;
+            background: var(--bg-white);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            flex: 1;
+        }
+
+        .d-data-item .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .d-data-item .label {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .d-data-item .val {
+            font-size: 1.35rem;
+            color: var(--primary-dark);
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        /* INFRASTRUCTURE */
+        .d-infra-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 10px;
+        }
+
+        .d-infra-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            flex: 1;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .d-infra-item i {
+            font-size: 1.2rem;
+        }
+
+        .infra-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .infra-info span {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        .infra-info strong {
+            font-size: 1rem;
+            margin-top: 1px;
+        }
+
+        /* TIMELINE */
+        .d-timeline {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .timeline-item {
+            flex: 1;
+            min-width: 110px;
+            position: relative;
+            padding-top: 30px;
+            text-align: center;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            top: 11px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--border);
+            z-index: 1;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+            z-index: 2;
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .timeline-item:first-child::before {
+            width: 50%;
+            left: 50%;
+        }
+
+        .timeline-item:last-child::before {
+            width: 50%;
+            right: 50%;
+        }
+
+        .timeline-year {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .timeline-desc {
+            font-size: 0.75rem;
+            color: var(--text-medium);
+            line-height: 1.4;
+        }
+
+        /* HERITAGE - default: 2 per row */
+        .d-heritage-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            height: 100%;
+            align-content: start;
+        }
+
+        .heritage-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .heritage-item img {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .heritage-item h4 {
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .heritage-item p {
+            font-size: 0.7rem;
+            color: var(--text-light);
+        }
+
+        /* HERITAGE - vertical variant removed: now uniform 2-col grid */
+        .heritage-item:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            max-width: 50%;
+            justify-self: center;
+        }
+
+        /* CHARACTERS */
+        .d-characters-grid {
+            display: flex;
+            justify-content: center;
+            text-align: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-content: center;
+        }
+
+        .char-item {
+            flex: 1;
+            min-width: 120px;
+            max-width: 180px;
+            margin-bottom: 10px;
+        }
+
+        .char-img {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid var(--primary-light);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.13);
+        }
+
+        .char-item h4 {
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .char-item p {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* MEDIA */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .img-item {
+            aspect-ratio: 4 / 3;
+            border-radius: 8px;
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .img-item:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            max-width: 50%;
+            justify-self: center;
+        }
+
+        .img-item:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-md);
+        }
+
+        .img-delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 5;
+        }
+
+        .img-item:hover .img-delete-btn {
+            opacity: 1;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .video-item {
+            aspect-ratio: 4 / 3;
+            height: auto;
+            background: #2c3e50;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            font-size: 3rem;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .video-item:hover {
+            background: #34495e;
+        }
+
+        .video-item:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            max-width: 50%;
+            justify-self: center;
+        }
+
+        /* CONTACT SECTION */
+        .contact-list-detail {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .contact-list-detail li {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            font-size: 0.8rem;
+            color: var(--text-medium);
+            line-height: 1.4;
+        }
+
+        .contact-list-detail li i {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-top: 2px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .contact-list-detail li strong {
+            color: var(--text-dark);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.82rem;
+        }
+
+        /* ADMIN STYLES FOR EDIT PANEL */
+        .edit-section {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .edit-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 5px;
+        }
+
+        .dynamic-item {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .dynamic-item input {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            padding: 8px;
+        }
+
+        .dynamic-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .dynamic-item .remove-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            z-index: 10;
+            font-size: 1.2rem;
+            width: 24px;
+            height: 24px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* ADMIN STYLES */
+        .admin-header-btn {
+            background: rgba(33, 150, 243, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            transition: 0.3s;
+            margin-left: 8px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-header-btn:hover {
+            background: rgba(33, 150, 243, 1);
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        /* LOGIN POPUP */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 9000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-overlay.active {
+            display: flex;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            color: #333;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .login-card .login-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        .login-card h2 {
+            margin: 0 0 8px;
+            font-size: 1.3rem;
+            color: #2196F3;
+        }
+
+        .login-card .login-sub {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 25px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+            color: #333;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .login-card input:focus {
+            border-color: #2196F3;
+            background: #fff;
+        }
+
+        .login-card .login-submit {
+            width: 100%;
+            padding: 14px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-card .login-submit:hover {
+            background: #1976D2;
+            transform: translateY(-1px);
+        }
+
+        .login-card .close-login {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: auto;
+            padding: 5px;
+        }
+
+        .login-card .close-login:hover {
+            color: #333;
+        }
+
+        .login-card .login-error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: none;
+            text-align: center;
+        }
+
+        /* ADMIN DASHBOARD */
+        #admin-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #f4f7f6;
+            z-index: 5000;
+            display: none;
+            overflow-y: auto;
+            padding-top: 90px;
+            box-sizing: border-box;
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 40px;
+        }
+
+        .admin-container h2 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .admin-search {
+            width: 100%;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .admin-search:focus {
+            border-color: #3498db;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .admin-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;
+        }
+
+        .admin-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .admin-table .btn-edit {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .admin-table .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-dot.has-data {
+            background: #2ecc71;
+        }
+
+        .status-dot.no-data {
+            background: #e0e0e0;
+        }
+
+        /* EDIT PANEL */
+        .edit-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 450px;
+            height: 100%;
+            background: white;
+            z-index: 8000;
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.15);
+            display: none;
+            overflow-y: auto;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .edit-overlay.active {
+            display: block;
+        }
+
+        .edit-overlay h2 {
+            margin: 0 0 25px;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+
+        .edit-overlay label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin: 15px 0 5px;
+            font-size: 0.9rem;
+        }
+
+        .edit-overlay input,
+        .edit-overlay textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .edit-overlay textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .edit-overlay .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .edit-overlay .save-btn:hover {
+            background: #27ae60;
+        }
+
+        .edit-overlay .cancel-btn {
+            width: 100%;
+            padding: 12px;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .edit-overlay .img-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .edit-overlay .img-item-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .edit-overlay .img-item-row input {
+            flex: 1;
+        }
+
+        .edit-overlay .img-item-row .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .edit-overlay .add-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .edit-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 4002;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+            display: none;
+            transition: 0.3s;
+        }
+
+        .edit-fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2c3e50;
+            color: white;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            z-index: 9999;
+            transition: transform 0.4s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================
+           HOÀNG SA & TRƯỜNG SA - MARKERS TRÊN BẢN ĐỒ CHÍNH
+           ========================================= */
+        .island-marker {
+            background: none !important;
+            border: none !important;
+        }
+
+        .island-label-main {
+            background: rgba(218, 37, 29, 0.92);
+            color: #ffd700;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+            text-align: center;
+            border: 2px solid #ffd700;
+            letter-spacing: 0.8px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+            line-height: 1.4;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .island-label-main::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid #da251d;
+        }
+
+        .island-label-main .island-vn {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+
+        .island-label-main .island-star {
+            color: #ffd700;
+            font-size: 8px;
+            margin: 0 3px;
+        }
+
+        /* =========================================
+           IMPORT DATA SECTION
+           ========================================= */
+        .import-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .import-section h3 {
+            margin: 0 0 8px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .import-section h3 i {
+            color: #27ae60;
+        }
+
+        .import-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .import-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .import-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .import-btn.primary {
+            background: #27ae60;
+            color: white;
+        }
+
+        .import-btn.primary:hover {
+            background: #219a52;
+            transform: translateY(-1px);
+        }
+
+        .import-btn.secondary {
+            background: #3498db;
+            color: white;
+        }
+
+        .import-btn.secondary:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .import-btn.outline {
+            background: white;
+            color: #2c3e50;
+            border: 2px solid #dfe6e9;
+        }
+
+        .import-btn.outline:hover {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        #import-file {
+            display: none;
+        }
+
+        .import-progress {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .import-progress.active {
+            display: block;
+        }
+
+        .progress-bar-wrap {
+            width: 100%;
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        .import-result {
+            display: none;
+            margin-top: 15px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .import-result.success {
+            display: block;
+            background: #d5f5e3;
+            color: #1e8449;
+            border: 1px solid #abebc6;
+        }
+
+        .import-result.error {
+            display: block;
+            background: #fadbd8;
+            color: #c0392b;
+            border: 1px solid #f5b7b1;
+        }
+
+        .import-columns-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+
+        .import-columns-info summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .import-columns-info table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .import-columns-info th,
+        .import-columns-info td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .import-columns-info th {
+            background: #ecf0f1;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+
+        .import-columns-info code {
+            background: #e8f6f3;
+            color: #1abc9c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* =========================================
+           COVER POSITION CONTROLS
+           ========================================= */
+        .cover-pos-group {
+            margin-top: 10px;
+        }
+
+        .cover-pos-label {
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cover-pos-label i {
+            color: #3498db;
+        }
+
+        .cover-pos-presets {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cover-pos-presets button {
+            padding: 6px 14px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #555;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+
+        .cover-pos-presets button:hover {
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        .cover-pos-presets button.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .cover-pos-slider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cover-pos-slider input[type="range"] {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ecf0f1;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .cover-pos-slider input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(52, 152, 219, 0.4);
+        }
+
+        .cover-pos-slider .pos-value {
+            min-width: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .cover-preview {
+            margin-top: 10px;
+            height: 80px;
+            border-radius: 8px;
+            background-size: cover;
+            border: 2px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover-preview .preview-label {
+            position: absolute;
+            bottom: 4px;
+            right: 6px;
+            font-size: 0.65rem;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+
+        /* =========================================
+           RESPONSIVE - LARGE TABLET (max 1024px)
+           ========================================= */
+        @media screen and (max-width: 1024px) {
+
+            /* Dashboard cards: 4 → 2 columns */
+            .block-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+                padding: 0 30px;
+                gap: 18px;
+            }
+
+            /* Gallery: 3 → 2 columns */
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .block-4 {
+                padding: 0 30px;
+            }
+
+            .block-intro .info-col {
+                padding: 35px 30px;
+            }
+
+            /* Detail grid: tablet layout */
+            .detail-grid-container {
+                padding: 0 20px;
+                margin: 20px auto;
+                gap: 18px;
+            }
+
+            /* ROW 1: Bản đồ + Tổng quan → 1 cột trên tablet nhỏ */
+            .d-row-1 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            /* ROW 2: infra + timeline → 1 cột (timeline xuống dưới) */
+            .d-row-2 {
+                grid-template-columns: 1fr 1.5fr;
+            }
+
+            /* ROW 4: media + heritage → stack */
+            .d-row-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            /* Infra grid: cho phép wrap */
+            .d-infra-grid {
+                flex-wrap: wrap;
+            }
+
+            /* Timeline: scroll ngang nếu cần */
+            .d-timeline {
+                overflow-x: auto;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .nav-container {
+                height: 60px;
+                padding: 0 15px;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 60px;
+                left: 0;
+                width: 100%;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                padding: 10px 0;
+                border-bottom: 1px solid var(--border);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 12px 24px;
+                border-radius: 0;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .logo-text strong {
+                font-size: 0.8rem;
+            }
+
+            :root {
+                --hh: 60px;
+            }
+
+            /* Hero */
+            .page-hero {
+                min-height: 140px;
+            }
+
+            .page-hero .hero-title {
+                font-size: 1.3rem;
+            }
+
+            .page-hero .hero-subtitle {
+                font-size: 0.9rem;
+            }
+
+            .page-hero.detail-hero-banner .hero-label {
+                font-size: 1.3rem;
+            }
+
+            .page-hero.detail-hero-banner .hero-title {
+                font-size: 1.6rem;
+            }
+
+            #map-view {
+                height: calc(100vh - 60px - 140px);
+            }
+
+            .leaflet-top.leaflet-right {
+                margin-top: 10px;
+            }
+
+            #detail-view {
+                top: 60px !important;
+                height: calc(100vh - 60px) !important;
+            }
+
+            /* Block Intro: 2 cols → 1 col stacked */
+            .block-intro {
+                flex-direction: column;
+            }
+
+            .block-intro .map-col {
+                flex: none;
+                width: 100%;
+                height: 280px;
+            }
+
+            .block-intro .info-col {
+                flex: none;
+                width: 100%;
+                padding: 30px 25px;
+            }
+
+            .block-intro .info-col .intro-text {
+                font-size: 1rem;
+            }
+
+            /* GIS status bar */
+            .gis-status-bar {
+                flex-direction: column;
+                gap: 4px;
+                padding: 8px 20px;
+                font-size: 0.68rem;
+                text-align: center;
+            }
+
+            /* Dashboard cards: 2 columns */
+            .block-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+                padding: 0 20px;
+                gap: 14px;
+                margin-top: -10px;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 12px;
+            }
+
+            .card .icon-box {
+                width: 48px;
+                height: 48px;
+                margin-bottom: 10px;
+            }
+
+            .card i {
+                font-size: 1.4rem;
+            }
+
+            .card h3 {
+                font-size: 0.82rem;
+            }
+
+            .card p {
+                font-size: 1.2rem;
+            }
+
+            /* Block 3 (story) */
+            .block-3 {
+                margin: 30px 20px;
+                padding: 25px;
+                font-size: 1rem;
+            }
+
+            .block-3 h2 {
+                font-size: 1.5rem;
+            }
+
+            /* Block 4 (gallery) */
+            .block-4 {
+                padding: 0 20px;
+                margin: 30px auto 60px;
+            }
+
+            .block-4 h2 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            /* Back button */
+            #back-btn {
+                padding: 12px 20px;
+                font-size: 0.85rem;
+            }
+
+            /* ---- Detail page: Tablet 768px ---- */
+            .detail-grid-container {
+                padding: 0 16px;
+                margin: 16px auto;
+                gap: 16px;
+            }
+
+            /* ROW 1: Bản đồ + Tổng quan → xếp dọc trên tablet */
+            .d-row-1 {
+                grid-template-columns: 1fr;
+            }
+
+            /* Bản đồ mini – giới hạn chiều cao */
+            #mini-map {
+                min-height: 280px;
+            }
+
+            /* ROW 2: Hạ tầng + Lịch sử → xếp dọc, lịch sử xuống dưới */
+            .d-row-2 {
+                grid-template-columns: 1fr;
+            }
+
+            /* Hạ tầng: infra items wrap */
+            .d-infra-grid {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .d-infra-item {
+                flex: 1 1 calc(33% - 10px);
+                min-width: 100px;
+            }
+
+            /* Timeline: scroll ngang trên tablet */
+            .d-timeline {
+                overflow-x: auto;
+                padding-bottom: 12px;
+            }
+
+            /* ROW 3: Contact + Characters → full width */
+            #card-contact {
+                flex: 1 1 100% !important;
+            }
+
+            #card-chars {
+                flex: 1 1 100% !important;
+            }
+
+            /* ROW 4: Media + Heritage → xếp dọc */
+            .d-row-4 {
+                grid-template-columns: 1fr;
+            }
+
+            /* Data grid: 2 items dạng cột */
+            .d-data-grid {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .d-data-item {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 130px;
+            }
+        }
+
+        /* =========================================
+           RESPONSIVE - PHONE (max 480px)
+           ========================================= */
+        @media screen and (max-width: 480px) {
+            .nav-container {
+                height: 56px;
+                padding: 0 12px;
+            }
+
+            .nav-links {
+                top: 56px;
+            }
+
+            .logo-img {
+                width: 30px;
+                height: 30px;
+            }
+
+            .logo-text strong {
+                font-size: 0.72rem;
+            }
+
+            :root {
+                --hh: 56px;
+            }
+
+            /* Hero - Map page */
+            .page-hero {
+                min-height: 110px;
+            }
+
+            .page-hero .hero-content {
+                padding: 20px 16px;
+            }
+
+            .page-hero .hero-title {
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+            }
+
+            .page-hero .hero-subtitle {
+                font-size: 0.75rem;
+                margin-bottom: 14px;
+            }
+
+            .page-hero .hero-search {
+                padding: 3px 3px 3px 14px;
+            }
+
+            .page-hero .hero-search i {
+                font-size: 0.9rem;
+                margin-right: 8px;
+            }
+
+            .page-hero .hero-search input {
+                font-size: 0.8rem;
+                padding: 6px 0;
+            }
+
+            .page-hero .hero-search button {
+                padding: 8px 16px;
+                font-size: 0.78rem;
+            }
+
+            #map-view {
+                height: calc(100vh - 56px - 110px);
+            }
+
+            /* Hero - Detail page */
+            .page-hero.detail-hero-banner {
+                min-height: 130px;
+            }
+
+            .page-hero.detail-hero-banner .hero-content {
+                padding: 22px 16px;
+            }
+
+            .page-hero.detail-hero-banner .hero-label {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+
+            .page-hero.detail-hero-banner .hero-subtitle {
+                font-size: 0.65rem;
+                margin-bottom: 4px;
+            }
+
+            .page-hero.detail-hero-banner .hero-title {
+                font-size: 1.3rem;
+            }
+
+            .leaflet-top.leaflet-right {
+                margin-top: 10px;
+                margin-right: 8px;
+            }
+
+            #detail-view {
+                top: 56px !important;
+                height: calc(100vh - 56px) !important;
+            }
+
+            /* Back button */
+            #back-btn {
+                padding: 10px 16px;
+                font-size: 0.78rem;
+                letter-spacing: 0.5px;
+            }
+
+            /* Block Intro */
+            .block-intro {
+                flex-direction: column;
+            }
+
+            .block-intro .map-col {
+                flex: none;
+                width: 100%;
+                height: 220px;
+            }
+
+            .block-intro .info-col {
+                flex: none;
+                width: 100%;
+                padding: 20px 16px;
+            }
+
+            .block-intro .info-col .section-title {
+                font-size: 0.78rem;
+                margin-bottom: 16px;
+            }
+
+            .block-intro .info-col .intro-text {
+                font-size: 0.92rem;
+                line-height: 1.7;
+            }
+
+            .story-inline p {
+                font-size: 0.9rem;
+            }
+
+            .meta-badges {
+                gap: 8px;
+                margin-top: 20px;
+            }
+
+            .meta-badge {
+                font-size: 0.7rem;
+                padding: 6px 12px;
+            }
+
+            /* GIS status bar */
+            .gis-status-bar {
+                flex-direction: column;
+                gap: 2px;
+                padding: 6px 12px;
+                font-size: 0.62rem;
+                text-align: center;
+            }
+
+            /* Dashboard cards: 2 cols */
+            .block-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+                padding: 0 12px;
+                gap: 10px;
+                margin-top: -8px;
+            }
+
+            .card {
+                padding: 14px 10px;
+                border-radius: 10px;
+            }
+
+            .card .icon-box {
+                width: 40px;
+                height: 40px;
+                margin-bottom: 8px;
+            }
+
+            .card i {
+                font-size: 1.2rem;
+            }
+
+            .card h3 {
+                font-size: 0.7rem;
+                letter-spacing: 0.5px;
+            }
+
+            .card p {
+                font-size: 1rem;
+                margin-top: 6px;
+            }
+
+            /* Block 3 (story) */
+            .block-3 {
+                margin: 20px 12px;
+                padding: 20px 16px;
+                font-size: 0.92rem;
+                line-height: 1.7;
+            }
+
+            .block-3 h2 {
+                font-size: 1.2rem;
+                margin-bottom: 20px;
+            }
+
+            /* Block 4 (gallery) */
+            .block-4 {
+                padding: 0 12px;
+                margin: 20px auto 50px;
+            }
+
+            .block-4 h2 {
+                font-size: 1.2rem;
+                margin-bottom: 16px;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .admin-actions button {
+                font-size: 0.75rem;
+                padding: 6px 12px;
+            }
+
+            /* ---- Detail page: Phone 480px ---- */
+            .detail-grid-container {
+                padding: 0 12px;
+                margin: 12px auto;
+                gap: 12px;
+            }
+
+            .d-card-header {
+                padding: 14px 16px 12px;
+            }
+
+            .d-card-header h3 {
+                font-size: 0.95rem;
+            }
+
+            .d-card-body {
+                padding: 16px;
+            }
+
+            /* ROW 1 → 1 cột */
+            .d-row-1 {
+                grid-template-columns: 1fr;
+            }
+
+            #mini-map {
+                min-height: 220px;
+            }
+
+            /* ROW 2 → 1 cột */
+            .d-row-2 {
+                grid-template-columns: 1fr;
+            }
+
+            /* Hạ tầng: items xếp 2 cột */
+            .d-infra-grid {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .d-infra-item {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 110px;
+            }
+
+            /* Timeline: scroll ngang */
+            .d-timeline {
+                overflow-x: auto;
+                gap: 6px;
+                padding-bottom: 14px;
+            }
+
+            .timeline-item {
+                min-width: 90px;
+            }
+
+            .timeline-year {
+                font-size: 0.72rem;
+            }
+
+            .timeline-desc {
+                font-size: 0.68rem;
+            }
+
+            /* Data grid → 2 cột */
+            .d-data-grid {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .d-data-item {
+                flex: 1 1 calc(50% - 5px);
+            }
+
+            .d-data-item .val {
+                font-size: 1.1rem;
+            }
+
+            /* ROW 3: contact → full width, xếp dọc */
+            #card-contact {
+                flex: 1 1 100% !important;
+                min-width: unset !important;
+            }
+
+            #card-contact>div {
+                flex-direction: column !important;
+                gap: 20px !important;
+            }
+
+            #card-chars {
+                flex: 1 1 100% !important;
+                min-width: unset !important;
+            }
+
+            /* Characters: grid 2 cột */
+            .d-characters-grid {
+                justify-content: center;
+            }
+
+            .char-item {
+                min-width: 90px;
+                max-width: 130px;
+            }
+
+            .char-img {
+                width: 75px;
+                height: 75px;
+            }
+
+            /* Heritage: 1 cột trên điện thoại */
+            .d-heritage-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .heritage-item:last-child:nth-child(odd) {
+                grid-column: auto;
+                max-width: 100%;
+                justify-self: auto;
+            }
+
+            /* ROW 4 → 1 cột */
+            .d-row-4 {
+                grid-template-columns: 1fr;
+            }
+
+            #card-media,
+            #card-heritage {
+                flex: 1 1 100% !important;
+                min-width: unset !important;
+            }
+
+            /* Gallery: 1 cột trên điện thoại */
+            .gallery,
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .img-item:last-child:nth-child(odd),
+            .video-item:last-child:nth-child(odd) {
+                grid-column: auto;
+                max-width: 100%;
+                justify-self: auto;
+            }
+        }
+
+        /* (Footer styles from home.css) */
+        #detail-footer {
+            width: 100% !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR - Same as homepage -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="logo.png" alt="Logo" class="logo-img">
+                <div class="logo-text">
+                    <strong>CÔNG TRÌNH THANH NIÊN</strong>
+                </div>
+            </div>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="index.html#gioi-thieu">Giới thiệu</a></li>
+                <li><a href="hcm_map.html" class="active">Bản đồ</a></li>
+                <li><a href="index.html#kham-pha">Khám phá</a></li>
+                <li><a href="index.html#tin-tuc">Tin tức</a></li>
+                <li><a href="index.html#lien-he">Liên hệ</a></li>
+            </ul>
+            <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+        });
+    </script>
+
+    <!-- HERO BANNER - Map Page -->
+    <section class="page-hero" id="map-hero">
+        <div class="hero-bg">
+            <img src="3.jpg" alt="Hero Banner" class="hero-bg-img">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title">THÀNH PHỐ TÔI – TÊN GỌI TỰ HÀO</h1>
+            <div class="hero-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Nhập tên xã, phường, đặc khu cần tìm..."
+                    autocomplete="off">
+                <button onclick="doHeroSearch()">Tìm kiếm</button>
+                <div id="search-suggestions" class="hero-suggestions"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         MÀN HÌNH 1: BẢN ĐỒ TỔNG QUAN
+         ========================================= -->
+    <div id="map-view">
+        <!-- Div chứa Bản đồ Leaflet -->
+        <div id="map"></div>
+
+
+    </div>
+
+    <!-- =========================================
+         MÀN HÌNH 2: TRANG CHI TIẾT
+         ========================================= -->
+    <div id="detail-view">
+        <!-- Detail Hero Banner (same style as homepage) -->
+        <section class="page-hero detail-hero-banner" id="detail-hero-section" style="margin-top:0;">
+            <div class="hero-bg">
+                <img src="3.jpg" alt="Detail Banner" class="hero-bg-img" id="detail-hero-img">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="hero-content">
+                <p class="hero-label">THÀNH PHỐ TÔI – TÊN GỌI TỰ HÀO</p>
+                <p class="hero-subtitle">HỒ SƠ ĐƠN VỊ HÀNH CHÍNH</p>
+                <h1 class="hero-title" id="detail-title">PHƯỜNG BẾN NGHÉ</h1>
+            </div>
+        </section>
+        <button id="back-btn"><i class="fas fa-arrow-left"></i> Quay lại Bản đồ Tổng quan</button>
+
+        <!-- Container for the new grid layout -->
+        <div class="detail-grid-container">
+            <!-- ROW 1 -->
+            <div class="d-row d-row-1">
+                <div class="d-card d-map-card">
+                    <div class="d-card-header">
+                        <h3>Bản đồ hành chính</h3>
+                        <button class="d-btn-outline"
+                            onclick="map.setView(mapCenter, 14); document.getElementById('back-btn').click();">Xem toàn
+                            thành phố</button>
+                    </div>
+                    <div class="d-card-body" style="padding:0; position:relative; min-height:350px;">
+                        <div id="mini-map"></div>
+                    </div>
+                </div>
+                <div class="d-col d-overview-col">
+                    <div class="d-card d-overview-card">
+                        <div class="d-card-header">
+                            <h3>Giới thiệu tổng quan</h3>
+                        </div>
+                        <div class="d-card-body">
+                            <div class="intro-text" id="detail-intro">
+                                Đơn vị hành chính <strong id="detail-name-bold">Phường Bến Nghé</strong>.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-card" id="story-card" style="display:none;">
+                        <div class="d-card-header">
+                            <h3>Nguồn gốc tên gọi</h3>
+                        </div>
+                        <div class="d-card-body">
+                            <p id="detail-story" style="font-size:1.05rem; line-height:1.7; color:var(--text-medium);">
+                            </p>
+                            <p class="story-citation"
+                                style="font-size:0.8rem; margin-top:10px; color:var(--text-light);"><em>(Trích sách
+                                    &#8220;Tên xưa gọi nhớ&#8221; của tác giả Lê Đức Quy và Huỳnh Ái Thy)</em></p>
+                        </div>
+                    </div>
+                    <div class="d-card d-data-card">
+                        <div class="d-card-header">
+                            <h3>Dữ liệu nổi bật</h3>
+                        </div>
+                        <div class="d-card-body d-data-grid">
+                            <div class="d-data-item">
+                                <div class="icon-box"><i class="fas fa-expand-arrows-alt"></i></div>
+                                <div>
+                                    <div class="label">Diện tích</div>
+                                    <div class="val" id="detail-area">--</div>
+                                </div>
+                            </div>
+                            <div class="d-data-item">
+                                <div class="icon-box"><i class="fas fa-users"></i></div>
+                                <div>
+                                    <div class="label">Dân số</div>
+                                    <div class="val" id="detail-pop">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 2 -->
+            <div class="d-row d-row-2">
+                <div class="d-card" id="card-infra" style="display:none;">
+                    <div class="d-card-header">
+                        <h3>Hạ tầng & Tiện ích nổi bật</h3>
+                    </div>
+                    <div class="d-card-body d-infra-grid" id="detail-infra-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="d-card" id="card-timeline" style="display:none;">
+                    <div class="d-card-header">
+                        <h3>Những dấu mốc lịch sử</h3>
+                    </div>
+                    <div class="d-card-body d-timeline" id="detail-timeline">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 3: CONTACT & CHARACTERS -->
+            <div class="d-row d-row-3" id="row-contact-chars" style="display: flex; flex-wrap: wrap; gap: 24px;">
+                <div class="d-card" id="card-contact" style="display:none; flex: 1.2; min-width: 300px; padding: 24px;">
+                    <div style="display: flex; flex-direction:row; flex-wrap:wrap; gap:40px;">
+                        <div style="flex:1; min-width:200px;" id="col-admin-info">
+                            <h3
+                                style="font-size:0.95rem; font-weight:800; color:var(--primary); margin-bottom:15px; text-transform:uppercase;">
+                                Thông tin hành chính</h3>
+                            <ul class="contact-list-detail">
+                                <li id="contact-danguy" style="display:none;"><i class="fas fa-building"></i>
+                                    <div><strong>Đảng ủy phường</strong><span class="val"></span></div>
+                                </li>
+                                <li id="contact-ubnd" style="display:none;"><i class="fas fa-landmark"></i>
+                                    <div><strong>Ủy Ban Nhân dân phường</strong><span class="val"></span></div>
+                                </li>
+                                <li id="contact-mttq" style="display:none;"><i class="fas fa-users"></i>
+                                    <div><strong>Ủy Ban Mặt trận Tổ quốc Việt Nam phường</strong><span
+                                            class="val"></span></div>
+                                </li>
+                                <li id="contact-hcc" style="display:none;"><i class="fas fa-id-card"></i>
+                                    <div><strong>Trung tâm phục vụ Hành chính công</strong><span class="val"></span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div style="flex:1; min-width:200px;" id="col-contact-info">
+                            <h3
+                                style="font-size:0.95rem; font-weight:800; color:var(--primary); margin-bottom:15px; text-transform:uppercase;">
+                                Liên hệ</h3>
+                            <ul class="contact-list-detail">
+                                <li id="contact-phone" style="display:none;"><i class="fas fa-phone-alt"></i> <span
+                                        class="val"></span></li>
+                                <li id="contact-email" style="display:none;"><i class="fas fa-envelope"></i> <span
+                                        class="val"></span></li>
+                                <li id="contact-web" style="display:none;"><i class="fas fa-globe"></i> <span
+                                        class="val"></span></li>
+                                <li id="contact-fanpage" style="display:none;"><i class="fab fa-facebook"></i> <span
+                                        class="val"></span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-card" id="card-chars" style="display:none; flex: 1.3; min-width: 280px;">
+                    <div class="d-card-header">
+                        <h3>Nhân vật tiêu biểu</h3>
+                    </div>
+                    <div class="d-card-body d-characters-grid" id="detail-characters-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 4: MEDIA & HERITAGE -->
+            <div class="d-row d-row-4" id="row-media-heritage"
+                style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 30px; align-items: stretch;">
+                <div class="d-card" id="card-media" style="display:none; flex: 1; min-width: 300px;">
+                    <div class="d-card-header">
+                        <h3>Hình ảnh & Video</h3>
+
+                    </div>
+                    <div class="d-card-body">
+                        <div class="d-media-grid gallery" id="detail-gallery" style="margin-bottom:20px;">
+                            <!-- populated by JS -->
+                        </div>
+                        <div class="d-media-grid video-grid" id="video-grid">
+                            <!-- populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-card" id="card-heritage" style="display:none; flex: 1; min-width: 250px;">
+                    <div class="d-card-header">
+                        <h3>Công trình tiêu biểu</h3>
+                    </div>
+                    <div class="d-card-body d-heritage-grid" id="detail-heritage-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer (same as homepage) -->
+        <footer class="site-footer" id="detail-footer" style="width:100%;">
+            <div class="footer-grid">
+                <div class="footer-col footer-brand-col">
+                    <div class="footer-brand-row">
+                        <img src="logo.png" alt="Logo Đoàn" class="footer-logo">
+                        <div class="footer-brand-text">
+                            <strong>ĐOÀN TRƯỜNG ĐẠI HỌC KINH TẾ - LUẬT</strong>
+                            <span>UEL'S HO CHI MINH COMMUNIST YOUTH UNION</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>MẠNG XÃ HỘI</h4>
+                    <ul>
+                        <li><a href="https://www.facebook.com/share/183m2v3bUu/?mibextid=wwXIfr" target="_blank"><i
+                                    class="fab fa-facebook fa-fw"></i> Facebook</a></li>
+                        <li><a href="https://www.instagram.com/youth.uel?igsh=cTdxNTM4Zm9reXFz" target="_blank"><i
+                                    class="fab fa-instagram fa-fw"></i> Instagram</a></li>
+                        <li><a href="https://www.tiktok.com/@teuthichdichoi?_r=1&_t=ZS-96FGmI2q6i8" target="_blank"><i
+                                    class="fab fa-tiktok fa-fw"></i> TikTok</a></li>
+                        <li><a href="https://mail.google.com/mail/?view=cm&to=doanthanhnien@uel.edu.vn"
+                                target="_blank"><i class="fas fa-envelope fa-fw"></i> Email</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>THÔNG TIN LIÊN HỆ</h4>
+                    <ul class="contact-list">
+                        <li><i class="fas fa-phone"></i> <span>(028) 3 7244 555 Exp: 6391, 6395</span></li>
+                        <li><i class="fas fa-envelope"></i> <span>doanthanhnien@uel.edu.vn</span></li>
+                        <li><i class="fas fa-map-marker-alt"></i> <span>Phòng A.210, 669 Đỗ Mười, Khu phố 13, phường
+                                Linh Xuân, TP. Hồ Chí Minh</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Đoàn Trường Đại học Kinh tế - Luật, ĐHQG-HCM.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Admin removed - use quanly.html via trang chủ -->
+
+    <!-- Edit Panel -->
+    <div class="edit-overlay" id="edit-panel" style="max-height: 90vh; overflow-y: auto;">
+        <h2><i class="fas fa-edit" style="color:#3498db"></i> Chỉnh sửa thông tin</h2>
+
+        <div class="edit-section">
+            <h3>Thông tin chung</h3>
+            <label>Ảnh bìa (Google Drive link)</label><input id="edit-cover"
+                placeholder="Dán link Google Drive ảnh bìa..." oninput="updateCoverPreview()">
+            <div class="cover-pos-group">
+                <div class="cover-pos-label"><i class="fas fa-crop-alt"></i> Căn chỉnh ảnh bìa</div>
+                <div class="cover-pos-presets" id="cover-pos-presets">
+                    <button onclick="setCoverPos('top')">↑ Trên</button>
+                    <button onclick="setCoverPos('center')" class="active">◎ Giữa</button>
+                    <button onclick="setCoverPos('bottom')">↓ Dưới</button>
+                    <button onclick="setCoverPos('left')">← Trái</button>
+                    <button onclick="setCoverPos('right')">→ Phải</button>
+                </div>
+                <div class="cover-pos-slider">
+                    <span style="font-size:0.75rem;color:#999">Trên</span>
+                    <input type="range" id="cover-pos-y" min="0" max="100" value="50"
+                        oninput="updateCoverPosFromSlider()">
+                    <span style="font-size:0.75rem;color:#999">Dưới</span>
+                    <span class="pos-value" id="cover-pos-value">50%</span>
+                </div>
+                <div class="cover-preview" id="cover-preview">
+                    <span class="preview-label">Xem trước</span>
+                </div>
+            </div>
+            <label>Mô tả ngắn</label><input id="edit-desc" placeholder="Mô tả ngắn...">
+            <label>Dân số</label><input id="edit-pop" placeholder="VD: 45,000 người">
+            <label>Diện tích</label><input id="edit-area" placeholder="VD: 12.5 km²">
+            <label>Nguồn gốc tên gọi</label><textarea id="edit-story" placeholder="Nội dung chi tiết..."></textarea>
+        </div>
+
+        <div class="edit-section">
+            <h3>Địa chỉ & Liên hệ</h3>
+            <label>Địa chỉ Đảng ủy phường</label><input id="edit-danguy" placeholder="Số nhà, Tên đường...">
+            <label>Trụ sở UBND phường</label><input id="edit-org" placeholder="Số nhà, Tên đường...">
+            <label>TT Phục vụ Hành chính công</label><input id="edit-hcc" placeholder="Số nhà, Tên đường...">
+            <label>UB MTTQ Việt Nam</label><input id="edit-mttq" placeholder="Số nhà, Tên đường...">
+            <label>Số điện thoại</label><input id="edit-phone" placeholder="VD: (028) 3 829 1234">
+            <label>Email</label><input id="edit-email" placeholder="VD: ubnd.benthanh@tphcm.gov.vn">
+            <label>Website</label><input id="edit-web" placeholder="VD: www.benthanh.hochiminhcity.gov.vn">
+            <label>Fanpage (Link Fanpage)</label><input id="edit-fanpage"
+                placeholder="VD: https://facebook.com/phuongbenthanh.q1">
+        </div>
+
+        <div class="edit-section">
+            <h3>Hạ tầng (Số lượng)</h3>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1"><label>Trường học</label><input id="edit-infra-edu" type="number" min="0"></div>
+                <div style="flex:1"><label>Y tế</label><input id="edit-infra-health" type="number" min="0"></div>
+                <div style="flex:1"><label>Chợ/Siêu thị</label><input id="edit-infra-market" type="number" min="0">
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1"><label>Công viên</label><input id="edit-infra-park" type="number" min="0"></div>
+                <div style="flex:1"><label>Nhà văn hóa</label><input id="edit-infra-culture" type="number" min="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-section">
+            <h3>Những dấu mốc lịch sử</h3>
+            <div id="edit-timelines" class="dynamic-list"></div>
+            <button class="add-btn" onclick="addTimelineField()"><i class="fas fa-plus"></i> Thêm mốc lịch sử</button>
+        </div>
+
+        <div class="edit-section">
+            <h3>Công trình tiêu biểu</h3>
+            <div id="edit-heritages" class="dynamic-list"></div>
+            <button class="add-btn" onclick="addHeritageField()"><i class="fas fa-plus"></i> Thêm công trình</button>
+        </div>
+
+        <div class="edit-section">
+            <h3>Nhân vật tiêu biểu</h3>
+            <div id="edit-characters" class="dynamic-list"></div>
+            <button class="add-btn" onclick="addCharacterField()"><i class="fas fa-plus"></i> Thêm nhân vật</button>
+        </div>
+
+        <div class="edit-section">
+            <h3>Hình ảnh & Video</h3>
+            <label>Hình ảnh (Google Drive links)</label>
+            <div class="img-list" id="edit-images"></div>
+            <button class="add-btn" onclick="addImageField()"><i class="fas fa-plus"></i> Thêm ảnh</button>
+            <label>Video YouTube (embed links)</label>
+            <div class="img-list" id="edit-videos"></div>
+            <button class="add-btn" onclick="addVideoField()"><i class="fas fa-plus"></i> Thêm video</button>
+        </div>
+
+        <button class="save-btn" onclick="saveWardData()"><i class="fas fa-save"></i> Lưu thay đổi</button>
+        <button class="cancel-btn" onclick="closeEditPanel()">Hủy</button>
+    </div>
+
+    <!-- Edit FAB on Detail View -->
+    <button class="edit-fab" id="edit-fab" onclick="openEditPanel()"><i class="fas fa-pen"></i></button>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+
+
+    <!-- Nhúng thư viện Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU GEOJSON THỰC TẾ
+        // ==========================================
+        let hcmcGeoJSON = {
+            "type": "FeatureCollection",
+            "features": []
+        };
+
+        const mapCenter = [10.776, 106.700]; // Tọa độ trung tâm TP.HCM
+
+        // ==========================================
+        // KHỞI TẠO BẢN ĐỒ TỔNG QUAN & BASEMAPS
+        // ==========================================
+        // Tắt bộ điều khiển zoom mặc định để đặt lại vị trí
+        const map = L.map('map', { zoomControl: false, zoomSnap: 0.5 }).setView(mapCenter, 14);
+
+        // 1. Lớp bản đồ nền (Basemaps)
+        const basemapLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; CARTO'
+        });
+        const basemapSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: '&copy; Esri'
+        });
+        const basemapStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        });
+        const basemapDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; CARTO'
+        });
+
+        // Đặt bản đồ Mặc định
+        basemapLight.addTo(map);
+
+        // Tích hợp Control Layers
+        const baseMaps = {
+            "Bản đồ Tối giản": basemapLight,
+            "Bản đồ Vệ tinh": basemapSatellite,
+            "Bản đồ Đường phố": basemapStreet,
+            "Bản đồ Ban đêm": basemapDark
+        };
+        L.control.layers(baseMaps, null, { position: 'bottomright' }).addTo(map);
+
+        // Đưa Zoom Control xuống góc phải dưới
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        // GPS Locate
+        let gpsMarker = null;
+        function locateMe() {
+            const btn = document.getElementById('gps-btn');
+            if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị'); return; }
+            btn.classList.add('locating');
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                btn.classList.remove('locating');
+                if (gpsMarker) map.removeLayer(gpsMarker);
+                var icon = L.divIcon({ className: 'gps-marker-pulse', iconSize: [20, 20], iconAnchor: [10, 10] });
+                gpsMarker = L.marker([lat, lng], { icon: icon }).addTo(map);
+                gpsMarker.bindPopup('<b>📍 Vị trí của bạn</b><br>Lat: ' + lat.toFixed(5) + ', Lng: ' + lng.toFixed(5)).openPopup();
+                map.flyTo([lat, lng], 15, { duration: 1.5 });
+                showToast('📍 Đã xác định vị trí của bạn!');
+            }, function (err) {
+                btn.classList.remove('locating');
+                showToast('❌ Không thể định vị: ' + err.message);
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+        window.locateMe = locateMe;
+
+        // Tạo nút GPS Locate góc phải dưới
+        const GpsControl = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function () {
+                const btn = L.DomUtil.create('div', 'leaflet-control-home');
+                btn.id = 'gps-btn';
+                btn.innerHTML = '<i class="fas fa-crosshairs"></i>';
+                btn.title = 'Định vị vị trí của tôi';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.onclick = function () { locateMe(); };
+                return btn;
+            }
+        });
+        map.addControl(new GpsControl());
+
+        // Tạo nút Reset/Home (⌂) góc phải dưới
+        const HomeControl = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function () {
+                const btn = L.DomUtil.create('div', 'leaflet-control-home');
+                btn.innerHTML = '<i class="fas fa-expand-arrows-alt"></i>';
+                btn.title = 'Toàn cảnh bản đồ';
+                btn.onclick = () => {
+                    if (geojsonLayer) {
+                        map.fitBounds(geojsonLayer.getBounds());
+                    }
+                    map.closePopup();
+                };
+                return btn;
+            }
+        });
+        map.addControl(new HomeControl());
+
+        // Toggle: Tắt/Bật màu polygon
+        let polygonFillVisible = true;
+        const ToggleFillControl = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function () {
+                const btn = L.DomUtil.create('div', 'leaflet-control-home');
+                btn.innerHTML = '<i class="fas fa-palette"></i>';
+                btn.title = 'Tắt/Bật màu vùng';
+                btn.style.fontSize = '15px';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.onclick = function () {
+                    polygonFillVisible = !polygonFillVisible;
+                    if (geojsonLayer) {
+                        geojsonLayer.eachLayer(function (layer) {
+                            layer.setStyle({ fillOpacity: polygonFillVisible ? 0.5 : 0 });
+                        });
+                    }
+                    btn.style.opacity = polygonFillVisible ? '1' : '0.5';
+                    btn.title = polygonFillVisible ? 'Tắt màu vùng' : 'Bật màu vùng';
+                };
+                return btn;
+            }
+        });
+        map.addControl(new ToggleFillControl());
+
+        // Toggle: Tắt/Bật popup hover
+        let popupEnabled = true;
+        window._popupEnabled = true;
+        const TogglePopupControl = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function () {
+                const btn = L.DomUtil.create('div', 'leaflet-control-home');
+                btn.innerHTML = '<i class="fas fa-comment-dots"></i>';
+                btn.title = 'Tắt/Bật popup';
+                btn.style.fontSize = '15px';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.onclick = function () {
+                    popupEnabled = !popupEnabled;
+                    window._popupEnabled = popupEnabled;
+                    if (!popupEnabled) map.closePopup();
+                    btn.style.opacity = popupEnabled ? '1' : '0.5';
+                    btn.title = popupEnabled ? 'Tắt popup' : 'Bật popup';
+                };
+                return btn;
+            }
+        });
+        map.addControl(new TogglePopupControl());
+
+        // ==========================================
+        // VẼ DỮ LIỆU POLYGON VÀ HIỆU ỨNG
+        // ==========================================
+        let geojsonLayer;
+
+        // Xử lý hiệu ứng lướt chuột (Hover)
+        function highlightFeature(e) {
+            const layer = e.target;
+            if (!polygonFillVisible) {
+                // Khi tắt màu: chỉ viền nhẹ, không tô màu
+                layer.setStyle({
+                    weight: 2,
+                    color: '#e74c3c',
+                    fillOpacity: 0
+                });
+            } else {
+                layer.setStyle({
+                    weight: 3,
+                    color: '#e74c3c',
+                    fillOpacity: 0.6
+                });
+            }
+            if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+                layer.bringToFront();
+            }
+        }
+
+        // Bỏ hiệu ứng lướt chuột
+        function resetHighlight(e) {
+            geojsonLayer.resetStyle(e.target);
+            if (!polygonFillVisible) {
+                e.target.setStyle({ fillOpacity: 0 });
+            }
+        }
+
+        // Đính kèm dữ liệu vào từng Phường
+        function onEachFeature(feature, layer) {
+            // 1. Tooltip (Nhãn dán theo chuột) - chỉ hiện khi popup TẮT
+            layer.bindTooltip(feature.properties.name, {
+                className: 'custom-tooltip',
+                sticky: true
+            });
+
+            // 2. Custom Pop-up - tải từ Firestore khi mở
+            const wardName = feature.properties.name;
+            const wardSlug = toSlug(wardName);
+            const popupPlaceholder = `
+                <div class="custom-popup">
+                    <div class="popup-header">
+                        ${wardName}
+                    </div>
+                    <a class="cta-btn" href="#${wardSlug}">
+                        Xem chi tiết <i class="fas fa-arrow-right" style="font-size:0.7rem"></i>
+                    </a>
+                </div>
+            `;
+
+            const popup = L.popup({
+                className: 'custom-popup-wrapper',
+                closeButton: true
+            }).setContent(popupPlaceholder);
+
+            layer.bindPopup(popup);
+
+            // Hover logic: popup BẬT → hiện popup + ẩn tooltip, popup TẮT → hiện tooltip + ẩn popup
+            layer.on('mouseover', function (e) {
+                highlightFeature(e);
+                if (window._popupEnabled) {
+                    // Popup BẬT → hiện popup, ẩn tooltip
+                    this.closeTooltip();
+                    this.openPopup(e.latlng);
+                } else {
+                    // Popup TẮT → hiện tooltip (tự động bởi Leaflet)
+                }
+            });
+
+            layer.on('mouseout', function (e) {
+                resetHighlight(e);
+                if (window._popupEnabled) {
+                    var popupEl = popup.getElement();
+                    if (popupEl) {
+                        setTimeout(function () {
+                            if (!popupEl.matches(':hover')) {
+                                layer.closePopup();
+                            }
+                        }, 300);
+                    } else {
+                        layer.closePopup();
+                    }
+                }
+            });
+
+            // Khi popup mở: ẩn tooltip, tải dữ liệu Firestore
+            layer.on('popupopen', function () {
+                this.closeTooltip();
+                this.unbindTooltip();
+
+                const slug = toSlug(wardName);
+                db.collection('wards').doc(slug).get().then(doc => {
+                    if (doc.exists) {
+                        const d = doc.data();
+                        const container = popup.getElement();
+                        if (!container) return;
+
+                        const descEl = container.querySelector('.popup-desc-text');
+                        const areaEl = container.querySelector('.popup-area');
+                        const popEl = container.querySelector('.popup-pop');
+
+                        if (descEl && d.desc) descEl.textContent = d.desc;
+                        if (areaEl && d.area) areaEl.innerHTML = '<i class="fas fa-vector-square"></i> ' + d.area;
+                        if (popEl && d.population) popEl.innerHTML = '<i class="fas fa-users"></i> ' + d.population;
+                    }
+                }).catch(() => { });
+            });
+
+            // Khi popup đóng: bind lại tooltip
+            layer.on('popupclose', function () {
+                this.bindTooltip(feature.properties.name, {
+                    className: 'custom-tooltip',
+                    sticky: true
+                });
+            });
+        }
+
+        // Render GeoJSON lên bản đồ (Tải từ file bất đồng bộ)
+        fetch('hcm_168_wards.json')
+            .then(response => response.json())
+            .then(data => {
+                hcmcGeoJSON = data; // Lưu dữ liệu thật vào biến
+                geojsonLayer = L.geoJSON(hcmcGeoJSON, {
+                    style: function () {
+                        return {
+                            fillColor: '#3498db', // Màu rực rỡ
+                            weight: 2,
+                            color: 'white', // Viền trắng tương phản sắc nét
+                            fillOpacity: 0.5 // Giảm độ đậm xuống 0.5 để nhìn thấy bản đồ đường phố bên dưới
+                        };
+                    },
+                    onEachFeature: onEachFeature
+                }).addTo(map);
+
+                // Zoom bản đồ vừa vặn với toàn bộ dữ liệu tải về
+                if (hcmcGeoJSON.features.length > 0) {
+                    map.fitBounds(geojsonLayer.getBounds());
+                }
+            })
+            .catch(error => {
+                console.error("Lỗi khi tải file dữ liệu ranh giới:", error);
+            });
+
+        // ==========================================
+        // QUẦN ĐẢO HOÀNG SA & TRƯỜNG SA TRÊN BẢN ĐỒ CHÍNH
+        // ==========================================
+        (function addIslandMarkers() {
+            // Tọa độ chính xác quần đảo Hoàng Sa (Paracel Islands)
+            const hoangSaCoord = [16.5, 112.0];
+            // Tọa độ chính xác quần đảo Trường Sa (Spratly Islands)  
+            const truongSaCoord = [10.0, 114.0];
+
+            // === QUẦN ĐẢO HOÀNG SA ===
+            // Vẽ một số chấm đảo nhỏ mô phỏng quần đảo
+            const hoangSaIslets = [
+                [16.83, 112.34], [16.50, 112.00], [16.45, 111.60],
+                [16.33, 112.70], [16.55, 112.50], [16.60, 111.80],
+                [16.52, 112.20], [16.38, 112.10], [16.70, 112.30]
+            ];
+            hoangSaIslets.forEach(coord => {
+                L.circleMarker(coord, {
+                    radius: 3,
+                    fillColor: '#da251d',
+                    color: '#ffd700',
+                    weight: 1.5,
+                    fillOpacity: 0.9
+                }).addTo(map);
+            });
+
+            // Nhãn Hoàng Sa
+            const hoangSaIcon = L.divIcon({
+                className: 'island-marker',
+                html: `<div class="island-label-main">
+                    <span class="island-star">★</span> Quần Đảo Hoàng Sa <span class="island-star">★</span>
+                    <span class="island-vn">VIỆT NAM</span>
+                </div>`,
+                iconSize: [220, 50],
+                iconAnchor: [110, 60]
+            });
+            L.marker(hoangSaCoord, { icon: hoangSaIcon, interactive: false }).addTo(map);
+
+            // === QUẦN ĐẢO TRƯỜNG SA ===
+            // Vẽ một số chấm đảo nhỏ mô phỏng quần đảo
+            const truongSaIslets = [
+                [10.00, 114.00], [9.88, 114.33], [10.18, 113.85],
+                [9.60, 114.20], [10.38, 114.35], [9.78, 113.80],
+                [10.05, 114.50], [9.50, 114.00], [10.20, 114.20],
+                [9.70, 114.50], [10.40, 113.90]
+            ];
+            truongSaIslets.forEach(coord => {
+                L.circleMarker(coord, {
+                    radius: 3,
+                    fillColor: '#da251d',
+                    color: '#ffd700',
+                    weight: 1.5,
+                    fillOpacity: 0.9
+                }).addTo(map);
+            });
+
+            // Nhãn Trường Sa
+            const truongSaIcon = L.divIcon({
+                className: 'island-marker',
+                html: `<div class="island-label-main">
+                    <span class="island-star">★</span> Quần Đảo Trường Sa <span class="island-star">★</span>
+                    <span class="island-vn">VIỆT NAM</span>
+                </div>`,
+                iconSize: [230, 50],
+                iconAnchor: [115, 60]
+            });
+            L.marker(truongSaCoord, { icon: truongSaIcon, interactive: false }).addTo(map);
+        })();
+
+        // ==========================================
+        // THANH TÌM KIẾM THÔNG MINH
+        // ==========================================
+        const searchInput = document.getElementById('search-input');
+        const suggestionsBox = document.getElementById('search-suggestions');
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+            suggestionsBox.innerHTML = '';
+
+            if (query === '') {
+                suggestionsBox.classList.remove('active');
+                return;
+            }
+
+            // Lọc dữ liệu
+            const matches = hcmcGeoJSON.features.filter(f =>
+                f.properties.name.toLowerCase().includes(query)
+            );
+
+            if (matches.length > 0) {
+                suggestionsBox.classList.add('active');
+                matches.forEach(match => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${match.properties.name}`;
+                    div.onclick = () => {
+                        // Khi chọn từ gợi ý
+                        searchInput.value = match.properties.name;
+                        suggestionsBox.classList.remove('active');
+
+                        // Tìm layer tương ứng, zoom và mở popup
+                        geojsonLayer.eachLayer(layer => {
+                            if (layer.feature.properties.name === match.properties.name) {
+                                map.fitBounds(layer.getBounds());
+                                layer.openPopup();
+                            }
+                        });
+                    };
+                    suggestionsBox.appendChild(div);
+                });
+            } else {
+                suggestionsBox.classList.remove('active');
+            }
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') doHeroSearch();
+        });
+
+        // Ẩn gợi ý khi click ra ngoài
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.hero-search')) {
+                suggestionsBox.classList.remove('active');
+            }
+        });
+
+        // Tìm kiếm từ hero button
+        window.doHeroSearch = function () {
+            var q = searchInput.value.trim();
+            if (!q) return;
+            var match = hcmcGeoJSON.features.find(f => f.properties.name.toLowerCase().includes(q.toLowerCase()));
+            if (match) {
+                geojsonLayer.eachLayer(layer => {
+                    if (layer.feature.properties.name === match.properties.name) {
+                        map.fitBounds(layer.getBounds());
+                        layer.openPopup();
+                    }
+                });
+            }
+        };
+
+        // ==========================================
+        // FIREBASE INITIALIZATION
+        // ==========================================
+        firebase.initializeApp({
+            apiKey: "AIzaSyAtKb9xhGcgQI1tCJr9VulHsdzoeNvsC_4",
+            authDomain: "cttnyouthuel2526.firebaseapp.com",
+            projectId: "cttnyouthuel2526",
+            storageBucket: "cttnyouthuel2526.firebasestorage.app",
+            messagingSenderId: "1018178134599",
+            appId: "1:1018178134599:web:d40715d06886c723350762"
+        });
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let isAdmin = false;
+        let currentWardName = '';
+
+        // ==========================================
+        // HELPER FUNCTIONS
+        // ==========================================
+        function removeVietnameseTones(s) {
+            s = s.replace(/đ/g, 'd').replace(/Đ/g, 'D');
+            var result = '';
+            var nfd = s.normalize('NFD');
+            for (var i = 0; i < nfd.length; i++) {
+                var ch = nfd[i];
+                var code = ch.charCodeAt(0);
+                if (code === 0x0323) { // combining dot below (dấu nặng)
+                    result += 'z';
+                } else if (code >= 0x0300 && code <= 0x036f) {
+                    // skip other combining marks (accents)
+                } else {
+                    result += ch;
+                }
+            }
+            return result;
+        }
+        // Format số: thêm dấu . mỗi 3 chữ số
+        function formatNum(val) {
+            if (!val && val !== 0) return '--';
+            var s = val.toString().replace(/[^0-9.,]/g, '');
+            var parts = s.split(/[.,]/);
+            var intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return parts.length > 1 ? intPart + ',' + parts[1] : intPart;
+        }
+        function toSlug(name) {
+            return removeVietnameseTones(name).toLowerCase().replace(/[^a-z0-9]/g, '') + 'tphcm';
+        }
+        function slugToName(slug) {
+            if (!hcmcGeoJSON.features.length) return null;
+            return hcmcGeoJSON.features.find(f => toSlug(f.properties.name) === slug)?.properties.name || null;
+        }
+        function driveToImg(url) {
+            const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : url;
+        }
+        function ytToEmbed(url) {
+            const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtube\.com\/embed\/)([a-zA-Z0-9_-]+)/);
+            if (ytMatch) return 'https://www.youtube.com/embed/' + ytMatch[1];
+
+            const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveMatch) return 'https://drive.google.com/file/d/' + driveMatch[1] + '/preview';
+
+            return url;
+        }
+        function switchOverviewTab(tab) {
+            const tabIntro = document.getElementById('tab-intro');
+            const tabStory = document.getElementById('tab-story');
+            const panelIntro = document.getElementById('panel-intro');
+            const panelStory = document.getElementById('panel-story');
+            if (tab === 'intro') {
+                panelIntro.style.display = 'block';
+                panelStory.style.display = 'none';
+                tabIntro.style.borderBottom = '2px solid var(--primary)';
+                tabIntro.style.opacity = '1';
+                tabStory.style.borderBottom = '2px solid transparent';
+                tabStory.style.opacity = '0.5';
+            } else {
+                panelIntro.style.display = 'none';
+                panelStory.style.display = 'block';
+                tabStory.style.borderBottom = '2px solid var(--primary)';
+                tabStory.style.opacity = '1';
+                tabIntro.style.borderBottom = '2px solid transparent';
+                tabIntro.style.opacity = '0.5';
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ==========================================
+        // FIREBASE AUTH (simplified - admin via homepage)
+        // ==========================================
+        auth.onAuthStateChanged(user => {
+            isAdmin = !!user;
+            var fab = document.getElementById('edit-fab');
+            if (fab) fab.style.display = (user && currentWardName) ? 'block' : 'none';
+        });
+
+        // ==========================================
+        // HEADER BANNER (legacy - navbar used now)
+        // ==========================================
+        function loadHeaderBanner() { /* No longer using banner image header */ }
+        loadHeaderBanner();
+
+        function changeHeaderBanner() {
+            showToast('Header đã chuyển sang navbar, không cần ảnh bìa nữa.');
+        }
+
+        // ==========================================
+        // ADMIN - redirect to quanly.html
+        // ==========================================
+        function showAdmin() { window.location.href = 'quanly.html'; }
+        function hideAdmin() { }
+        function filterAdminTable() { }
+
+        // ==========================================
+        // IMPORT DỮ LIỆU HÀNG LOẠT
+        // ==========================================
+
+        // Chuẩn hóa tên cột (loại bỏ dấu, lowercase, thay khoảng trắng)
+        function normalizeColName(name) {
+            if (!name) return '';
+            return removeVietnameseTones(name.toString())
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '_')
+                .replace(/_+/g, '_')
+                .replace(/^_|_$/g, '');
+        }
+
+        // Mapping tên cột linh hoạt
+        const COL_MAP = {
+            'ten': ['ten', 'ten_phuong_xa', 'ten_phuong', 'phuong_xa', 'name', 'ward_name', 'ward'],
+            'mo_ta': ['mo_ta', 'mota', 'description', 'desc', 'mo_ta_ngan'],
+            'dan_so': ['dan_so', 'danso', 'population', 'pop', 'dan_so_nguoi'],
+            'dien_tich': ['dien_tich', 'dientich', 'area', 'dt', 'dien_tich_km2'],
+            'tru_so_ubnd': ['tru_so_ubnd', 'trusoubnd', 'tru_so', 'ubnd', 'organization', 'org'],
+            'hanh_chinh_cong': ['hanh_chinh_cong', 'hanhchinhcong', 'hcc', 'tt_hcc', 'phuc_vu_hcc'],
+            'cau_chuyen': ['cau_chuyen', 'cauchuyen', 'story', 'lich_su', 'lichsu'],
+            'anh_bia': ['anh_bia', 'anhbia', 'cover', 'cover_image', 'anh_dai_dien'],
+            'hinh_anh': ['hinh_anh', 'hinhanh', 'images', 'anh', 'album_anh'],
+            'video': ['video', 'videos', 'youtube', 'video_youtube']
+        };
+
+        function resolveColumn(headers, fieldKey) {
+            const aliases = COL_MAP[fieldKey] || [fieldKey];
+            const normalizedHeaders = headers.map(h => normalizeColName(h));
+            for (const alias of aliases) {
+                const idx = normalizedHeaders.indexOf(alias);
+                if (idx !== -1) return headers[idx];
+            }
+            return null;
+        }
+
+        // Tìm ward name khớp nhất trong GeoJSON
+        function findMatchingWard(inputName) {
+            if (!inputName) return null;
+            const cleaned = inputName.toString().trim();
+
+            // Exact match
+            let match = hcmcGeoJSON.features.find(f => f.properties.name === cleaned);
+            if (match) return match.properties.name;
+
+            // Case-insensitive match
+            match = hcmcGeoJSON.features.find(f =>
+                f.properties.name.toLowerCase() === cleaned.toLowerCase()
+            );
+            if (match) return match.properties.name;
+
+            // Remove diacritics match
+            const cleanedNorm = removeVietnameseTones(cleaned).toLowerCase();
+            match = hcmcGeoJSON.features.find(f =>
+                removeVietnameseTones(f.properties.name).toLowerCase() === cleanedNorm
+            );
+            if (match) return match.properties.name;
+
+            // Partial/contains match
+            match = hcmcGeoJSON.features.find(f =>
+                f.properties.name.toLowerCase().includes(cleaned.toLowerCase()) ||
+                cleaned.toLowerCase().includes(f.properties.name.toLowerCase())
+            );
+            if (match) return match.properties.name;
+
+            return null;
+        }
+
+        // Xử lý file upload (chỉ khi element tồn tại - admin page)
+        var importFileEl = document.getElementById('import-file');
+        if (importFileEl) {
+            importFileEl.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                document.getElementById('import-filename').textContent = '📄 ' + file.name;
+                document.getElementById('import-result').innerHTML = '';
+                document.getElementById('import-result').className = '';
+
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    try {
+                        const data = new Uint8Array(evt.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const sheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[sheetName];
+                        const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+                        if (jsonData.length === 0) {
+                            showImportResult('error', 'File không có dữ liệu. Vui lòng kiểm tra lại.');
+                            return;
+                        }
+
+                        // Hiện xác nhận trước khi import
+                        const headers = Object.keys(jsonData[0]);
+                        const tenCol = resolveColumn(headers, 'ten');
+
+                        if (!tenCol) {
+                            showImportResult('error', `Không tìm thấy cột <strong>tên</strong> phường/xã. Cần có cột: <code>ten</code>, <code>ten_phuong_xa</code>, hoặc <code>name</code>.<br>Các cột tìm thấy: ${headers.map(h => '<code>' + h + '</code>').join(', ')}`);
+                            return;
+                        }
+
+                        if (confirm(`Tìm thấy ${jsonData.length} dòng dữ liệu.\nCột tên: "${tenCol}"\n\nBạn có muốn nhập dữ liệu vào hệ thống không?`)) {
+                            processImport(jsonData, headers);
+                        }
+                    } catch (err) {
+                        showImportResult('error', 'Lỗi đọc file: ' + err.message);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+                // Reset input
+                this.value = '';
+            });
+        } // end if importFileEl
+
+        async function processImport(jsonData, headers) {
+            const progress = document.getElementById('import-progress');
+            const bar = document.getElementById('import-bar');
+            const status = document.getElementById('import-status');
+            progress.classList.add('active');
+
+            // Resolve column names
+            const cols = {};
+            for (const key of Object.keys(COL_MAP)) {
+                cols[key] = resolveColumn(headers, key);
+            }
+
+            let imported = 0, skipped = 0, errors = 0;
+            const skippedNames = [];
+            const total = jsonData.length;
+
+            for (let i = 0; i < total; i++) {
+                const row = jsonData[i];
+                const inputName = cols.ten ? row[cols.ten] : '';
+
+                // Update progress
+                const pct = Math.round(((i + 1) / total) * 100);
+                bar.style.width = pct + '%';
+                status.textContent = `Đang xử lý ${i + 1}/${total}: ${inputName || '(trống)'}...`;
+
+                if (!inputName) {
+                    skipped++;
+                    skippedNames.push(`Dòng ${i + 2}: (tên trống)`);
+                    continue;
+                }
+
+                const wardName = findMatchingWard(inputName);
+                if (!wardName) {
+                    skipped++;
+                    skippedNames.push(`Dòng ${i + 2}: "${inputName}"`);
+                    continue;
+                }
+
+                // Build data object
+                const wardData = {
+                    name: wardName,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (cols.mo_ta && row[cols.mo_ta]) wardData.desc = row[cols.mo_ta].toString();
+                if (cols.dan_so && row[cols.dan_so]) wardData.population = row[cols.dan_so].toString();
+                if (cols.dien_tich && row[cols.dien_tich]) wardData.area = row[cols.dien_tich].toString();
+                if (cols.tru_so_ubnd && row[cols.tru_so_ubnd]) wardData.organization = row[cols.tru_so_ubnd].toString();
+                if (cols.hanh_chinh_cong && row[cols.hanh_chinh_cong]) wardData.hcc = row[cols.hanh_chinh_cong].toString();
+                if (cols.cau_chuyen && row[cols.cau_chuyen]) wardData.story = row[cols.cau_chuyen].toString();
+                if (cols.anh_bia && row[cols.anh_bia]) wardData.coverImage = row[cols.anh_bia].toString();
+
+                if (cols.hinh_anh && row[cols.hinh_anh]) {
+                    wardData.images = row[cols.hinh_anh].toString().split('|').map(s => s.trim()).filter(s => s);
+                }
+                if (cols.video && row[cols.video]) {
+                    wardData.videos = row[cols.video].toString().split('|').map(s => s.trim()).filter(s => s);
+                }
+
+                // Write to Firestore
+                try {
+                    const slug = toSlug(wardName);
+                    await db.collection('wards').doc(slug).set(wardData, { merge: true });
+                    imported++;
+                } catch (err) {
+                    errors++;
+                    console.error('Import error for', wardName, err);
+                }
+
+                // Small delay to avoid rate limiting
+                if (i % 10 === 9) {
+                    await new Promise(r => setTimeout(r, 200));
+                }
+            }
+
+            // Show result
+            bar.style.width = '100%';
+            status.textContent = 'Hoàn tất!';
+
+            let resultHTML = `<strong>✅ Kết quả nhập dữ liệu:</strong><br>`;
+            resultHTML += `• Nhập thành công: <strong>${imported}</strong> phường/xã<br>`;
+            if (skipped > 0) {
+                resultHTML += `• Bỏ qua (không khớp tên): <strong>${skipped}</strong><br>`;
+                if (skippedNames.length > 0) {
+                    resultHTML += `<details style="margin-top:8px"><summary style="cursor:pointer;color:inherit">Xem chi tiết bỏ qua</summary><div style="margin-top:5px;font-size:0.85rem">`;
+                    resultHTML += skippedNames.join('<br>');
+                    resultHTML += `</div></details>`;
+                }
+            }
+            if (errors > 0) {
+                resultHTML += `• Lỗi ghi dữ liệu: <strong>${errors}</strong><br>`;
+            }
+
+            showImportResult(errors > 0 ? 'error' : 'success', resultHTML);
+
+            // Refresh admin table
+            renderAdminTable();
+
+            // Hide progress after 2s
+            setTimeout(() => progress.classList.remove('active'), 2000);
+        }
+
+        function showImportResult(type, html) {
+            const el = document.getElementById('import-result');
+            el.className = 'import-result ' + type;
+            el.innerHTML = html;
+            el.style.display = 'block';
+        }
+
+        // Tải file mẫu Excel
+        function downloadTemplate() {
+            const templateData = [];
+
+            // Lấy danh sách tên từ GeoJSON
+            hcmcGeoJSON.features.forEach(f => {
+                templateData.push({
+                    'ten': f.properties.name,
+                    'mo_ta': '',
+                    'dan_so': f.properties.pop || '',
+                    'dien_tich': f.properties.area || '',
+                    'tru_so_ubnd': '',
+                    'hanh_chinh_cong': '',
+                    'cau_chuyen': '',
+                    'anh_bia': '',
+                    'hinh_anh': '',
+                    'video': ''
+                });
+            });
+
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DuLieu168PhuongXa');
+
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 30 }, { wch: 40 }, { wch: 15 }, { wch: 15 },
+                { wch: 40 }, { wch: 40 }, { wch: 50 }, { wch: 50 },
+                { wch: 60 }, { wch: 60 }
+            ];
+
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const dlUrl = URL.createObjectURL(blob);
+            const dlA = document.createElement('a');
+            dlA.href = dlUrl;
+            dlA.download = 'MauDuLieu_168PhuongXa.xlsx';
+            document.body.appendChild(dlA);
+            dlA.click();
+            document.body.removeChild(dlA);
+            URL.revokeObjectURL(dlUrl);
+            showToast('Đã tải file mẫu!');
+        }
+
+        // ==========================================
+        // EDIT PANEL
+        // ==========================================
+        function openEditPanel() {
+            if (!isAdmin || !currentWardName) return;
+            const slug = toSlug(currentWardName);
+            db.collection('wards').doc(slug).get().then(doc => {
+                const d = doc.exists ? doc.data() : {};
+                document.getElementById('edit-cover').value = d.coverImage || '';
+                document.getElementById('edit-desc').value = d.desc || '';
+                document.getElementById('edit-pop').value = d.population || '';
+                document.getElementById('edit-area').value = d.area || '';
+                document.getElementById('edit-org').value = d.organization || '';
+                document.getElementById('edit-hcc').value = d.hcc || '';
+                document.getElementById('edit-story').value = d.story || '';
+
+                // Contact info
+                document.getElementById('edit-danguy').value = d.danguy || '';
+                document.getElementById('edit-mttq').value = d.mttq || '';
+                document.getElementById('edit-phone').value = d.phone || '';
+                document.getElementById('edit-email').value = d.email || '';
+                document.getElementById('edit-web').value = d.web || '';
+                document.getElementById('edit-fanpage').value = d.fanpage || '';
+
+                // Infra
+                document.getElementById('edit-infra-edu').value = d.infra_edu || '';
+                document.getElementById('edit-infra-health').value = d.infra_health || '';
+                document.getElementById('edit-infra-market').value = d.infra_market || '';
+                document.getElementById('edit-infra-park').value = d.infra_park || '';
+                document.getElementById('edit-infra-culture').value = d.infra_culture || '';
+
+                // Load cover position
+                const pos = d.coverPosition || 'center';
+                setCoverPos(pos);
+
+                // Dynamic lists
+                renderEditImages(d.images || []);
+                renderEditVideos(d.videos || []);
+                renderEditTimelines(d.timelines || []);
+                renderEditHeritages(d.heritages || []);
+                renderEditCharacters(d.characters || []);
+
+                updateCoverPreview();
+                document.getElementById('edit-panel').classList.add('active');
+            });
+        }
+        function closeEditPanel() { document.getElementById('edit-panel').classList.remove('active'); }
+
+        // Cover position controls
+        function setCoverPos(pos) {
+            // Highlight active preset
+            document.querySelectorAll('#cover-pos-presets button').forEach(b => b.classList.remove('active'));
+            const presetMap = { 'top': 0, 'center': 50, 'bottom': 100, 'left': 50, 'right': 50 };
+            const labels = { 'top': '↑ Trên', 'center': '◎ Giữa', 'bottom': '↓ Dưới', 'left': '← Trái', 'right': '→ Phải' };
+
+            // Check if it's a preset name or a custom value like 'center 30%'
+            let yVal = 50;
+            if (pos in presetMap) {
+                yVal = presetMap[pos];
+                document.querySelectorAll('#cover-pos-presets button').forEach(b => {
+                    if (b.textContent.trim() === labels[pos]) b.classList.add('active');
+                });
+            } else if (pos.includes('%')) {
+                // Custom value like 'center 30%'
+                const match = pos.match(/(\d+)%/);
+                if (match) yVal = parseInt(match[1]);
+            }
+
+            document.getElementById('cover-pos-y').value = yVal;
+            document.getElementById('cover-pos-value').textContent = yVal + '%';
+            updateCoverPreview();
+        }
+
+        function updateCoverPosFromSlider() {
+            const val = document.getElementById('cover-pos-y').value;
+            document.getElementById('cover-pos-value').textContent = val + '%';
+            // Clear active presets
+            document.querySelectorAll('#cover-pos-presets button').forEach(b => b.classList.remove('active'));
+            if (val == 0) document.querySelector('#cover-pos-presets button:nth-child(1)').classList.add('active');
+            else if (val == 50) document.querySelector('#cover-pos-presets button:nth-child(2)').classList.add('active');
+            else if (val == 100) document.querySelector('#cover-pos-presets button:nth-child(3)').classList.add('active');
+            updateCoverPreview();
+        }
+
+        function getCurrentCoverPos() {
+            const yVal = document.getElementById('cover-pos-y').value;
+            return 'center ' + yVal + '%';
+        }
+
+        function updateCoverPreview() {
+            const coverUrl = document.getElementById('edit-cover').value;
+            const preview = document.getElementById('cover-preview');
+            if (coverUrl) {
+                const imgUrl = driveToImg(coverUrl);
+                const pos = getCurrentCoverPos();
+                preview.style.backgroundImage = "url('" + imgUrl + "')";
+                preview.style.backgroundPosition = pos;
+                preview.style.display = 'block';
+            } else {
+                preview.style.backgroundImage = 'none';
+                preview.style.backgroundColor = '#f0f0f0';
+            }
+        }
+        function renderEditImages(imgs) {
+            const c = document.getElementById('edit-images');
+            c.innerHTML = '';
+            imgs.forEach((url, i) => {
+                c.innerHTML += `<div class="img-item-row"><input value="${url}" id="img-${i}"><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`;
+            });
+        }
+        function renderEditVideos(vids) {
+            const c = document.getElementById('edit-videos');
+            c.innerHTML = '';
+            vids.forEach((url, i) => {
+                c.innerHTML += `<div class="img-item-row"><input value="${url}" id="vid-${i}"><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`;
+            });
+        }
+        function addImageField() {
+            const c = document.getElementById('edit-images');
+            c.insertAdjacentHTML('beforeend', `<div class="img-item-row"><input placeholder="Dán link Google Drive..."><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`);
+        }
+        function addVideoField() {
+            const c = document.getElementById('edit-videos');
+            c.insertAdjacentHTML('beforeend', `<div class="img-item-row"><input placeholder="Dán link YouTube..."><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`);
+        }
+
+        // Dynamic Fields Render & Add
+        function renderEditTimelines(items) {
+            const c = document.getElementById('edit-timelines');
+            c.innerHTML = '';
+            items.forEach((item, i) => {
+                c.innerHTML += `<div class="dynamic-item">
+                    <input type="text" class="t-year" value="${item.year}" placeholder="Năm (VD: 2025)">
+                    <input type="text" class="t-desc" value="${item.desc}" placeholder="Sự kiện...">
+                    <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                </div>`;
+            });
+        }
+        function addTimelineField() {
+            document.getElementById('edit-timelines').insertAdjacentHTML('beforeend', `<div class="dynamic-item"><input type="text" class="t-year" placeholder="Năm (VD: 2025)"><input type="text" class="t-desc" placeholder="Sự kiện..."><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`);
+        }
+
+        function renderEditHeritages(items) {
+            const c = document.getElementById('edit-heritages');
+            c.innerHTML = '';
+            items.forEach((item, i) => {
+                c.innerHTML += `<div class="dynamic-item">
+                    <input type="text" class="h-name" value="${item.name}" placeholder="Tên di sản...">
+                    <input type="text" class="h-desc" value="${item.desc}" placeholder="Mô tả/Địa chỉ...">
+                    <input type="text" class="h-img" value="${item.img}" placeholder="Link Google Drive ảnh...">
+                    <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                </div>`;
+            });
+        }
+        function addHeritageField() {
+            document.getElementById('edit-heritages').insertAdjacentHTML('beforeend', `<div class="dynamic-item"><input type="text" class="h-name" placeholder="Tên di sản..."><input type="text" class="h-desc" placeholder="Mô tả/Địa chỉ..."><input type="text" class="h-img" placeholder="Link Google Drive ảnh..."><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`);
+        }
+
+        function renderEditCharacters(items) {
+            const c = document.getElementById('edit-characters');
+            c.innerHTML = '';
+            items.forEach((item, i) => {
+                c.innerHTML += `<div class="dynamic-item">
+                    <input type="text" class="c-name" value="${item.name}" placeholder="Tên nhân vật...">
+                    <input type="text" class="c-role" value="${item.role}" placeholder="Vai trò (VD: Nhà bác học)">
+                    <input type="text" class="c-img" value="${item.img}" placeholder="Link Google Drive ảnh...">
+                    <button class="remove-btn" onclick="this.parentElement.remove()">×</button>
+                </div>`;
+            });
+        }
+        function addCharacterField() {
+            document.getElementById('edit-characters').insertAdjacentHTML('beforeend', `<div class="dynamic-item"><input type="text" class="c-name" placeholder="Tên nhân vật..."><input type="text" class="c-role" placeholder="Vai trò (VD: Nhà bác học)"><input type="text" class="c-img" placeholder="Link Google Drive ảnh..."><button class="remove-btn" onclick="this.parentElement.remove()">×</button></div>`);
+        }
+
+        function saveWardData() {
+            if (!currentWardName) return;
+            const slug = toSlug(currentWardName);
+            const images = [...document.querySelectorAll('#edit-images input')].map(i => i.value).filter(v => v);
+            const videos = [...document.querySelectorAll('#edit-videos input')].map(i => i.value).filter(v => v);
+
+            const timelines = [...document.querySelectorAll('#edit-timelines .dynamic-item')].map(el => ({
+                year: el.querySelector('.t-year').value,
+                desc: el.querySelector('.t-desc').value
+            })).filter(i => i.year || i.desc);
+
+            const heritages = [...document.querySelectorAll('#edit-heritages .dynamic-item')].map(el => ({
+                name: el.querySelector('.h-name').value,
+                desc: el.querySelector('.h-desc').value,
+                img: el.querySelector('.h-img').value
+            })).filter(i => i.name);
+
+            const characters = [...document.querySelectorAll('#edit-characters .dynamic-item')].map(el => ({
+                name: el.querySelector('.c-name').value,
+                role: el.querySelector('.c-role').value,
+                img: el.querySelector('.c-img').value
+            })).filter(i => i.name);
+
+            const data = {
+                name: currentWardName,
+                coverImage: document.getElementById('edit-cover').value,
+                coverPosition: getCurrentCoverPos(),
+                desc: document.getElementById('edit-desc').value,
+                population: document.getElementById('edit-pop').value,
+                area: document.getElementById('edit-area').value,
+                organization: document.getElementById('edit-org').value,
+                hcc: document.getElementById('edit-hcc').value,
+                story: document.getElementById('edit-story').value,
+
+                danguy: document.getElementById('edit-danguy').value,
+                mttq: document.getElementById('edit-mttq').value,
+                phone: document.getElementById('edit-phone').value,
+                email: document.getElementById('edit-email').value,
+                web: document.getElementById('edit-web').value,
+                fanpage: document.getElementById('edit-fanpage').value,
+
+                infra_edu: document.getElementById('edit-infra-edu').value,
+                infra_health: document.getElementById('edit-infra-health').value,
+                infra_market: document.getElementById('edit-infra-market').value,
+                infra_park: document.getElementById('edit-infra-park').value,
+                infra_culture: document.getElementById('edit-infra-culture').value,
+
+                timelines, heritages, characters,
+                images, videos,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            db.collection('wards').doc(slug).set(data, { merge: true }).then(() => {
+                showToast('Đã lưu thành công!');
+                closeEditPanel();
+                openDetailView(currentWardName); // Refresh detail view
+            }).catch(e => showToast('Lỗi: ' + e.message));
+        }
+
+        // Delete a gallery image by index
+        window.deleteGalleryImage = function (idx, event) {
+            event.stopPropagation();
+            if (!isAdmin || !currentWardName) return;
+            if (!confirm('Bạn có chắc muốn xóa ảnh này?')) return;
+            const slug = toSlug(currentWardName);
+            db.collection('wards').doc(slug).get().then(doc => {
+                if (doc.exists) {
+                    const d = doc.data();
+                    const images = d.images || [];
+                    images.splice(idx, 1);
+                    return db.collection('wards').doc(slug).update({ images: images });
+                }
+            }).then(() => {
+                showToast('Đã xóa ảnh!');
+                openDetailView(currentWardName);
+            }).catch(e => showToast('Lỗi: ' + e.message));
+        };
+
+        // ==========================================
+        // LOGIC CHUYỂN ĐỔI TRANG CHI TIẾT (HASH ROUTING)
+        // ==========================================
+        let miniMap;
+
+        window.openDetailView = function (wardName) {
+            try {
+                const feature = hcmcGeoJSON.features.find(f => f.properties.name === wardName);
+                if (!feature) { console.warn('Ward not found:', wardName); return; }
+                currentWardName = wardName;
+
+                // Update hash without triggering hashchange
+                const slug = toSlug(wardName);
+                if (location.hash !== '#' + slug) {
+                    history.replaceState(null, '', '#' + slug);
+                }
+
+                // Switch views
+                document.getElementById('map-hero').style.display = 'none';
+                document.getElementById('map-view').style.display = 'none';
+                var adminViewEl = document.getElementById('admin-view');
+                if (adminViewEl) adminViewEl.style.display = 'none';
+                const detailView = document.getElementById('detail-view');
+                detailView.style.display = 'block';
+                detailView.scrollTo(0, 0);
+
+                // Show edit FAB for admin
+                var editFab = document.getElementById('edit-fab');
+                if (editFab) editFab.style.display = isAdmin ? 'block' : 'none';
+
+                // Fill default data from GeoJSON
+                document.getElementById('detail-title').innerText = feature.properties.name.toUpperCase();
+                document.getElementById('detail-area').innerText = formatNum(feature.properties.area) + ' km²';
+                document.getElementById('detail-pop').innerText = formatNum(feature.properties.pop) + ' người';
+                // Danh sách xã/phường không sáp nhập
+                const noMergeWards = ['Xã Bình Châu', 'Xã Hòa Hiệp', 'Xã Long Sơn', 'Xã Thạnh An', 'Phường Thới Hòa'];
+                const mergePrefix = noMergeWards.includes(feature.properties.name) ? '' : 'Sáp nhập từ ';
+                document.getElementById('detail-intro').innerHTML = 'Đơn vị hành chính <strong id="detail-name-bold">' + feature.properties.name + '</strong>. ' + mergePrefix + feature.properties.desc + '.';
+                // Reset story
+                document.getElementById('detail-story').innerText = '';
+                document.getElementById('story-card').style.display = 'none';
+                // Reset cover to default
+                var heroImg = document.getElementById('detail-hero-img');
+                if (heroImg) {
+                    heroImg.src = '3.jpg';
+                    heroImg.style.objectPosition = 'center';
+                }
+
+                // Clear gallery to prevent duplicates
+                var gallery = document.querySelector('.gallery');
+                if (gallery) gallery.innerHTML = '<div class="img-item img-1"></div><div class="img-item img-2"></div><div class="img-item img-3"></div>';
+
+                // Hide video grid by default
+                var videoGrid = document.getElementById('video-grid');
+                if (videoGrid) { videoGrid.style.display = 'none'; videoGrid.innerHTML = ''; }
+
+                // GIS coords from centroid
+                if (feature.geometry && feature.geometry.coordinates) {
+                    try {
+                        const coords = feature.geometry.coordinates[0][0];
+                        if (coords && coords[0]) {
+                            const lat = coords[0][1] || coords[1];
+                            const lng = coords[0][0] || coords[0];
+                            document.getElementById('gis-coords').innerText = (typeof lat === 'number' ? lat.toFixed(4) : '--') + '° N, ' + (typeof lng === 'number' ? lng.toFixed(4) : '--') + '° E';
+                        }
+                    } catch (e) { }
+                }
+
+                // Override with Firestore data if available
+                db.collection('wards').doc(slug).get().then(doc => {
+                    if (doc.exists) {
+                        const d = doc.data();
+                        if (d.desc) document.getElementById('detail-intro').innerHTML = 'Đơn vị hành chính <strong id="detail-name-bold">' + feature.properties.name + '</strong>. ' + mergePrefix + d.desc + '.';
+                        if (d.area) document.getElementById('detail-area').innerText = formatNum(d.area) + ' km²';
+                        if (d.population) document.getElementById('detail-pop').innerText = formatNum(d.population) + ' người';
+
+                        var storyCard = document.getElementById('story-card');
+                        if (d.story && d.story.trim()) {
+                            document.getElementById('detail-story').innerText = d.story;
+                            storyCard.style.display = 'block';
+                        } else {
+                            storyCard.style.display = 'none';
+                        }
+
+                        // INFRASTRUCTURE
+                        var cardInfra = document.getElementById('card-infra');
+                        var detailInfraGrid = document.getElementById('detail-infra-grid');
+                        if (d.infra_edu || d.infra_health || d.infra_market || d.infra_park || d.infra_culture) {
+                            cardInfra.style.display = 'block';
+                            let html = '';
+                            if (d.infra_edu) html += `<div class="d-infra-item"><i class="fas fa-graduation-cap" style="color:#3498db;"></i><div class="infra-info"><span>Trường học</span><strong>${d.infra_edu}</strong></div></div>`;
+                            if (d.infra_health) html += `<div class="d-infra-item"><i class="fas fa-hospital-alt" style="color:#e74c3c;"></i><div class="infra-info"><span>Cơ sở y tế</span><strong>${d.infra_health}</strong></div></div>`;
+                            if (d.infra_market) html += `<div class="d-infra-item"><i class="fas fa-shopping-cart" style="color:#e67e22;"></i><div class="infra-info"><span>Chợ / Siêu thị</span><strong>${d.infra_market}</strong></div></div>`;
+                            if (d.infra_park) html += `<div class="d-infra-item"><i class="fas fa-tree" style="color:#27ae60;"></i><div class="infra-info"><span>Công viên</span><strong>${d.infra_park}</strong></div></div>`;
+                            if (d.infra_culture) html += `<div class="d-infra-item"><i class="fas fa-university" style="color:#9b59b6;"></i><div class="infra-info"><span>Nhà văn hóa</span><strong>${d.infra_culture}</strong></div></div>`;
+                            detailInfraGrid.innerHTML = html;
+                        } else {
+                            cardInfra.style.display = 'none';
+                        }
+
+                        // TIMELINES
+                        var cardTimeline = document.getElementById('card-timeline');
+                        var detailTimeline = document.getElementById('detail-timeline');
+                        if (d.timelines && d.timelines.length > 0) {
+                            cardTimeline.style.display = 'block';
+                            let html = '';
+                            d.timelines.forEach(t => {
+                                html += `<div class="timeline-item"><div class="timeline-year">${t.year}</div><div class="timeline-desc">${t.desc}</div></div>`;
+                            });
+                            detailTimeline.innerHTML = html;
+                        } else {
+                            cardTimeline.style.display = 'none';
+                        }
+
+                        // HERITAGES
+                        var cardHeritage = document.getElementById('card-heritage');
+                        var detailHeritageGrid = document.getElementById('detail-heritage-grid');
+                        if (d.heritages && d.heritages.length > 0) {
+                            cardHeritage.style.display = 'block';
+                            let html = '';
+                            d.heritages.forEach(h => {
+                                const imgUrl = h.img ? driveToImg(h.img) : '3.jpg';
+                                html += `<div class="heritage-item"><img src="${imgUrl}" alt="${h.name}"><h4>${h.name}</h4><p>${h.desc}</p></div>`;
+                            });
+                            detailHeritageGrid.innerHTML = html;
+                        } else {
+                            cardHeritage.style.display = 'none';
+                        }
+
+                        // CHARACTERS
+                        var cardChars = document.getElementById('card-chars');
+                        var detailCharactersGrid = document.getElementById('detail-characters-grid');
+                        if (d.characters && d.characters.length > 0) {
+                            cardChars.style.display = 'block';
+                            let html = '';
+                            d.characters.forEach(c => {
+                                const imgUrl = c.img ? driveToImg(c.img) : '';
+                                html += `<div class="char-item"><div class="char-img" style="background-image: url('${imgUrl}'); background-color: #eee;"></div><h4>${c.name}</h4><p>${c.role}</p></div>`;
+                            });
+                            detailCharactersGrid.innerHTML = html;
+                        } else {
+                            cardChars.style.display = 'none';
+                        }
+
+                        // MEDIA (Images and Videos)
+                        var cardMedia = document.getElementById('card-media');
+                        var detailGallery = document.getElementById('detail-gallery');
+                        var videoGrid = document.getElementById('video-grid');
+                        const hasImages = d.images && d.images.length > 0;
+                        const hasVideos = d.videos && d.videos.length > 0;
+
+                        if (hasImages || hasVideos) {
+                            cardMedia.style.display = 'block';
+
+                            if (hasImages) {
+                                detailGallery.style.display = 'grid';
+                                detailGallery.innerHTML = '';
+                                d.images.forEach((url, idx) => {
+                                    const imgUrl = driveToImg(url);
+                                    const deleteBtn = isAdmin ? `<button class="img-delete-btn" onclick="deleteGalleryImage(${idx}, event)" title="Xóa ảnh">×</button>` : '';
+                                    const div = document.createElement('div');
+                                    div.className = 'img-item';
+                                    div.style.backgroundImage = "url('" + imgUrl + "')";
+                                    div.innerHTML = deleteBtn;
+                                    detailGallery.appendChild(div);
+                                });
+                            } else {
+                                detailGallery.style.display = 'none';
+                            }
+
+                            if (hasVideos) {
+                                videoGrid.style.display = 'grid';
+                                videoGrid.innerHTML = '';
+                                d.videos.forEach(url => {
+                                    const embedUrl = ytToEmbed(url);
+                                    videoGrid.innerHTML += `<div class="video-item"><iframe src="${embedUrl}" style="width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
+                                });
+                            } else {
+                                videoGrid.style.display = 'none';
+                            }
+                        } else {
+                            cardMedia.style.display = 'none';
+                        }
+
+                        // Toggle heritage layout based on video presence
+                        if (detailHeritageGrid) {
+                            if (hasVideos) {
+                                detailHeritageGrid.classList.add('vertical');
+                            } else {
+                                detailHeritageGrid.classList.remove('vertical');
+                            }
+                        }
+
+                        // CONTACT & ADMIN INFO
+                        var cardContact = document.getElementById('card-contact');
+                        if (d.danguy || d.organization || d.hcc || d.mttq || d.phone || d.email || d.web || d.fanpage) {
+                            cardContact.style.display = 'block';
+
+                            // Admin info
+                            const eDanguy = document.getElementById('contact-danguy');
+                            const eUbnd = document.getElementById('contact-ubnd');
+                            const eHcc = document.getElementById('contact-hcc');
+                            const eMttq = document.getElementById('contact-mttq');
+
+                            const createMapLink = (addr) => {
+                                const query = encodeURIComponent(addr + ', ' + currentWardName + ', TP Hồ Chí Minh');
+                                return `<a href="https://maps.google.com/?q=${query}" target="_blank" style="color:var(--text-medium); text-decoration:none;" onmouseover="this.style.textDecoration='underline'; this.style.color='var(--primary)'" onmouseout="this.style.textDecoration='none'; this.style.color='var(--text-medium)'">${addr}</a>`;
+                            };
+
+                            if (d.danguy) { eDanguy.style.display = 'flex'; eDanguy.querySelector('.val').innerHTML = createMapLink(d.danguy); } else eDanguy.style.display = 'none';
+                            if (d.organization) { eUbnd.style.display = 'flex'; eUbnd.querySelector('.val').innerHTML = createMapLink(d.organization); } else eUbnd.style.display = 'none';
+                            if (d.hcc) { eHcc.style.display = 'flex'; eHcc.querySelector('.val').innerHTML = createMapLink(d.hcc); } else eHcc.style.display = 'none';
+                            if (d.mttq) { eMttq.style.display = 'flex'; eMttq.querySelector('.val').innerHTML = createMapLink(d.mttq); } else eMttq.style.display = 'none';
+
+                            if (!d.danguy && !d.organization && !d.hcc && !d.mttq) {
+                                document.getElementById('col-admin-info').style.display = 'none';
+                            } else {
+                                document.getElementById('col-admin-info').style.display = 'block';
+                            }
+
+                            // Contact info
+                            const ePhone = document.getElementById('contact-phone');
+                            const eEmail = document.getElementById('contact-email');
+                            const eWeb = document.getElementById('contact-web');
+                            const eFanpage = document.getElementById('contact-fanpage');
+
+                            const createContactLink = (type, val) => {
+                                let href = val;
+                                if (type === 'email') href = 'mailto:' + val;
+                                else if (type === 'phone') href = 'tel:' + val.replace(/[^0-9+]/g, '');
+                                else if ((type === 'web' || type === 'fanpage') && !val.startsWith('http')) href = 'https://' + val;
+
+                                return `<a href="${href}" target="_blank" style="color:var(--text-medium); text-decoration:none;" onmouseover="this.style.textDecoration='underline'; this.style.color='var(--primary)'" onmouseout="this.style.textDecoration='none'; this.style.color='var(--text-medium)'">${val}</a>`;
+                            };
+
+                            if (d.phone) { ePhone.style.display = 'flex'; ePhone.querySelector('.val').innerHTML = createContactLink('phone', d.phone); } else ePhone.style.display = 'none';
+                            if (d.email) { eEmail.style.display = 'flex'; eEmail.querySelector('.val').innerHTML = createContactLink('email', d.email); } else eEmail.style.display = 'none';
+                            if (d.web) { eWeb.style.display = 'flex'; eWeb.querySelector('.val').innerHTML = createContactLink('web', d.web); } else eWeb.style.display = 'none';
+                            if (d.fanpage) { eFanpage.style.display = 'flex'; eFanpage.querySelector('.val').innerHTML = createContactLink('fanpage', d.fanpage); } else eFanpage.style.display = 'none';
+
+                            if (!d.phone && !d.email && !d.web && !d.fanpage) {
+                                document.getElementById('col-contact-info').style.display = 'none';
+                            } else {
+                                document.getElementById('col-contact-info').style.display = 'block';
+                            }
+
+                        } else {
+                            cardContact.style.display = 'none';
+                        }
+
+                    }
+                }).catch(function (err) { console.error('Firestore load error:', err); });
+
+                // Mini Map - completely replace container for fresh Leaflet instance
+                if (miniMap) {
+                    try { miniMap.remove(); } catch (e) { }
+                    miniMap = null;
+                }
+                var oldMap = document.getElementById('mini-map');
+                if (oldMap) {
+                    var mapParent = oldMap.parentElement;
+                    oldMap.remove();
+                    var newMap = document.createElement('div');
+                    newMap.id = 'mini-map';
+                    newMap.style.width = '100%';
+                    newMap.style.height = '100%';
+                    mapParent.appendChild(newMap);
+
+                    var wardFeature = feature; // capture for closure
+                    setTimeout(function () {
+                        miniMap = L.map('mini-map', { zoomControl: true, dragging: true, scrollWheelZoom: true, doubleClickZoom: true });
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(miniMap);
+                        var singleLayer = L.geoJSON(wardFeature, { style: { color: '#e74c3c', weight: 3, fillOpacity: 0.15 } }).addTo(miniMap);
+                        miniMap.invalidateSize();
+                        miniMap.fitBounds(singleLayer.getBounds(), { padding: [20, 20] });
+                    }, 400);
+                }
+            } catch (err) {
+                console.error('openDetailView CRASH:', err);
+                alert('Lỗi mở chi tiết: ' + err.message);
+            }
+        };
+
+        // Back button
+        document.getElementById('back-btn').addEventListener('click', () => {
+            document.getElementById('detail-view').style.display = 'none';
+            document.getElementById('map-hero').style.display = 'flex';
+            document.getElementById('map-view').style.display = 'block';
+            document.getElementById('edit-fab').style.display = 'none';
+            currentWardName = '';
+            location.hash = '';
+            setTimeout(() => map.invalidateSize(), 100);
+        });
+
+        // Hash change listener
+        window.addEventListener('hashchange', () => {
+            const slug = location.hash.replace('#', '');
+            if (!slug) return;
+            const name = slugToName(slug);
+            if (name) openDetailView(name);
+        });
+
+        // On page load, check hash
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const slug = location.hash.replace('#', '');
+                if (slug) {
+                    const name = slugToName(slug);
+                    if (name) openDetailView(name);
+                }
+            }, 1500); // Wait for GeoJSON to load
+        });
+
+    </script>
+
+
+</body>
+
+</html>
