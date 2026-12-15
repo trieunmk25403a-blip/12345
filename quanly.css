@@ -191,9 +191,14 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
 @media(max-width:768px){
-    .admin-sidebar{width:60px;overflow:hidden}
-    .sidebar-item span{display:none}
-    .admin-main{padding:20px}
+    .admin-nav{padding:0 14px;height:auto;min-height:56px;flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}
+    .admin-nav-right{gap:10px;flex-wrap:wrap}
+    .admin-content{flex-direction:column}
+    .admin-sidebar{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:0}
+    .sidebar-item{flex:1 0 auto;justify-content:center;white-space:nowrap;padding:12px 14px;border-left:none;border-bottom:3px solid transparent}
+    .sidebar-item.active{border-left-color:transparent;border-bottom-color:var(--p)}
+    .admin-main{padding:20px 16px;max-width:100%}
     .excel-actions{grid-template-columns:1fr}
+    .news-admin-list .news-admin-item{grid-template-columns:1fr}
     .login-card{padding:32px 24px}
 }

@@ -83,9 +83,10 @@ function initOverviewMap() {
         zoomSnap: 0.5
     }).setView([10.85, 106.75], 9);
 
-    // Light basemap
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-        maxZoom: 18
+    // Light basemap (Esri World Light Gray Base - no API key required)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        maxNativeZoom: 16
     }).addTo(overviewMap);
 
     // Small zoom control bottom-right
@@ -388,13 +389,22 @@ let carouselIdx = 0;
 
 function slideCarousel(dir) {
     const track = document.getElementById('featured-track');
+    if (!track) return;
     const cards = track.querySelectorAll('.featured-card');
     if (cards.length === 0) return;
-    const cardW = cards[0].offsetWidth + 24;
-    const maxIdx = Math.max(0, cards.length - Math.floor(track.parentElement.offsetWidth / cardW));
+    const gap = parseFloat(getComputedStyle(track).gap) || 24;
+    const cardW = cards[0].offsetWidth + gap;
+    if (cardW <= 0) return;
+    const visibleCount = Math.max(1, Math.round((track.parentElement.offsetWidth + gap) / cardW));
+    const maxIdx = Math.max(0, cards.length - visibleCount);
     carouselIdx = Math.max(0, Math.min(maxIdx, carouselIdx + dir));
     track.style.transform = `translateX(-${carouselIdx * cardW}px)`;
 }
+
+window.addEventListener('resize', () => {
+    slideCarousel(0);
+    if (overviewMap) overviewMap.invalidateSize();
+});
 
 function getPolygonCentroid(coords) {
     // Handle both Polygon and MultiPolygon
