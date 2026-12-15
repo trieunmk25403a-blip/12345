@@ -468,6 +468,7 @@ function renderFeatured(data) {
 
 function driveToImg(url) {
     if (!url) return '';
+    if (!url.includes('drive.google.com')) return url.replace(/'/g, '%27');
     const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
     return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : url;
 }
