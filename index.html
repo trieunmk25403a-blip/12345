@@ -13,7 +13,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
-    <link rel="stylesheet" href="home.css?v=5">
+    <link rel="stylesheet" href="home.css?v=6">
 </head>
 <body>
     <!-- NAVBAR -->
@@ -51,9 +51,10 @@
             <p class="hero-subtitle" id="hero-subtitle" data-editable="hero-subtitle" data-edit-label="Mô tả ngắn">Khám phá các xã, phường mới của TP. Hồ Chí Minh sau sáp nhập - Kết nối cộng đồng, phát triển tương lai.</p>
             <div class="hero-search">
                 <i class="fas fa-search"></i>
-                <input type="text" id="hero-search-input" placeholder="Nhập tên xã, phường, đặc khu cần tìm...">
-                <button onclick="doSearch()">Tìm kiếm</button>
-                <div class="hero-suggestions" id="hero-suggestions"></div>
+                <input type="text" id="hero-search-input" placeholder="Tìm theo tên xã, phường mới hoặc tên cũ (VD: Vũng Tàu, Đa Kao...)" autocomplete="off" aria-label="Tìm kiếm xã, phường, đặc khu">
+                <button type="button" class="search-clear-btn" id="hero-search-clear" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm"><i class="fas fa-times"></i></button>
+                <button type="button" class="search-submit-btn" onclick="doSearch()">Tìm kiếm</button>
+                <div class="hero-suggestions" id="hero-suggestions" role="listbox"></div>
             </div>
         </div>
     </section>
@@ -252,7 +253,7 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <script src="home.js?v=22"></script>
+    <script src="home.js?v=23"></script>
 
     <!-- Scroll-spy: highlight active nav link on scroll + auto-close mobile menu -->
     <script>

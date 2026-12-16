@@ -317,13 +317,42 @@ function renderOverviewGeoJSON(data) {
 }
 
 // =============================================
-// SEARCH (hỗ trợ gõ không dấu tiếng Việt)
+// SEARCH (thông minh: không dấu, tên mới + tên cũ trước sáp nhập, phím ↑/↓/Enter/Esc)
 // =============================================
 function normalizeSearch(s) {
     return (s || '')
         .replace(/đ/g, 'd').replace(/Đ/g, 'D')
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().trim();
+        .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function stripUnitPrefix(normName) {
+    return normName.replace(/^(phuong|xa|dac khu)\s+/, '').trim();
+}
+
+function escapeHtmlSearch(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function highlightMatch(text, rawQuery) {
+    const str = String(text || '');
+    const qNorm = normalizeSearch(rawQuery);
+    if (!qNorm) return escapeHtmlSearch(str);
+    // Map normalized character indices back to original string indices
+    let normStr = '';
+    const mapIdx = [];
+    for (let i = 0; i < str.length; i++) {
+        const ch = str[i].replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        for (let k = 0; k < ch.length; k++) {
+            normStr += ch[k];
+            mapIdx.push(i);
+        }
+    }
+    const pos = normStr.indexOf(qNorm);
+    if (pos === -1) return escapeHtmlSearch(str);
+    const start = mapIdx[pos];
+    const end = mapIdx[Math.min(pos + qNorm.length - 1, mapIdx.length - 1)] + 1;
+    return escapeHtmlSearch(str.slice(0, start)) + '<mark>' + escapeHtmlSearch(str.slice(start, end)) + '</mark>' + escapeHtmlSearch(str.slice(end));
 }
 
 function formatViNumber(val) {
@@ -333,37 +362,142 @@ function formatViNumber(val) {
     return str;
 }
 
+function buildSearchPool() {
+    const descBySlug = window.wardDescBySlug || {};
+    return WARD_LIST.map(name => {
+        const raw = (descBySlug[toSlug(name)] || '').trim();
+        const desc = (raw && normalizeSearch(raw) !== normalizeSearch(name)) ? raw : '';
+        return { name, desc };
+    });
+}
+
+function rankWardMatches(rawQuery) {
+    const q = normalizeSearch(rawQuery);
+    if (!q) return [];
+    const pool = buildSearchPool();
+    const scored = [];
+    for (const item of pool) {
+        const nFull = normalizeSearch(item.name);
+        const nCore = stripUnitPrefix(nFull);
+        const nDesc = normalizeSearch(item.desc);
+        let score = 0;
+        let matchedDesc = false;
+        if (nCore === q || nFull === q) score = 100;
+        else if (nCore.startsWith(q)) score = 85;
+        else if (nFull.startsWith(q)) score = 75;
+        else if (nCore.includes(q)) score = 60;
+        else if (nFull.includes(q)) score = 50;
+        else if (nDesc && nDesc.includes(q)) { score = 35; matchedDesc = true; }
+        if (score > 0) scored.push({ name: item.name, desc: item.desc, score, matchedDesc });
+    }
+    scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'vi'));
+    return scored;
+}
+
 const heroInput = document.getElementById('hero-search-input');
 const heroSugg = document.getElementById('hero-suggestions');
+const heroClear = document.getElementById('hero-search-clear');
+let heroActiveIdx = -1;
+let heroLastMatches = [];
 
-heroInput.addEventListener('input', function () {
-    const q = normalizeSearch(this.value);
+function updateHeroClearBtn() {
+    if (heroClear) heroClear.classList.toggle('visible', heroInput.value.length > 0);
+}
+
+function setHeroActive(idx) {
+    const items = heroSugg.querySelectorAll('.sugg-item');
+    items.forEach(el => el.classList.remove('active-sugg'));
+    if (idx >= 0 && idx < items.length) {
+        heroActiveIdx = idx;
+        items[idx].classList.add('active-sugg');
+        items[idx].scrollIntoView({ block: 'nearest' });
+    } else {
+        heroActiveIdx = -1;
+    }
+}
+
+function renderHeroSuggestions() {
+    const raw = heroInput.value.trim();
+    updateHeroClearBtn();
     heroSugg.innerHTML = '';
-    if (!q) { heroSugg.classList.remove('active'); return; }
-    const matches = WARD_LIST.filter(w => normalizeSearch(w).includes(q)).slice(0, 10);
-    if (matches.length > 0) {
-        heroSugg.classList.add('active');
-        matches.forEach(name => {
-            const d = document.createElement('div');
-            d.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${name}`;
-            d.onclick = () => { window.location.href = 'hcm_map.html#' + toSlug(name); };
-            heroSugg.appendChild(d);
-        });
-    } else { heroSugg.classList.remove('active'); }
-});
+    heroActiveIdx = -1;
+    if (!raw) {
+        heroLastMatches = [];
+        heroSugg.classList.remove('active');
+        return;
+    }
+    const matches = rankWardMatches(raw).slice(0, 10);
+    heroLastMatches = matches;
+    heroSugg.classList.add('active');
+    if (matches.length === 0) {
+        heroSugg.innerHTML = `<div class="sugg-empty"><i class="fas fa-search"></i><span>Không tìm thấy đơn vị phù hợp với "<strong>${escapeHtmlSearch(raw)}</strong>"</span></div>`;
+        return;
+    }
+    matches.forEach((m, idx) => {
+        const d = document.createElement('div');
+        d.className = 'sugg-item';
+        d.setAttribute('role', 'option');
+        const subText = m.matchedDesc && m.desc
+            ? `<span class="sugg-sub">Gồm: ${highlightMatch(m.desc, raw)}</span>`
+            : (m.desc && m.desc !== 'Không sáp nhập' ? `<span class="sugg-sub">${escapeHtmlSearch(m.desc)}</span>` : '');
+        d.innerHTML = `<i class="fas fa-map-marker-alt"></i><div class="sugg-text"><span class="sugg-name">${highlightMatch(m.name, raw)}</span>${subText}</div>`;
+        d.onmouseenter = () => setHeroActive(idx);
+        d.onclick = () => { window.location.href = 'hcm_map.html#' + toSlug(m.name); };
+        heroSugg.appendChild(d);
+    });
+}
+
+heroInput.addEventListener('input', renderHeroSuggestions);
+heroInput.addEventListener('focus', () => { if (heroInput.value.trim()) renderHeroSuggestions(); });
+
+if (heroClear) {
+    heroClear.addEventListener('click', () => {
+        heroInput.value = '';
+        renderHeroSuggestions();
+        heroInput.focus();
+    });
+}
 
 document.addEventListener('click', e => {
     if (!e.target.closest('.hero-search')) heroSugg.classList.remove('active');
 });
 
 function doSearch() {
-    const q = normalizeSearch(heroInput.value);
-    if (!q) return;
-    const match = WARD_LIST.find(w => normalizeSearch(w).includes(q));
-    if (match) window.location.href = 'hcm_map.html#' + toSlug(match);
+    const raw = heroInput.value.trim();
+    if (!raw) { heroInput.focus(); return; }
+    if (heroActiveIdx >= 0 && heroLastMatches[heroActiveIdx]) {
+        window.location.href = 'hcm_map.html#' + toSlug(heroLastMatches[heroActiveIdx].name);
+        return;
+    }
+    const matches = rankWardMatches(raw);
+    if (matches.length > 0) {
+        window.location.href = 'hcm_map.html#' + toSlug(matches[0].name);
+    } else {
+        renderHeroSuggestions();
+        showToast('Không tìm thấy xã, phường phù hợp với "' + raw + '"');
+    }
 }
 
-heroInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+heroInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') {
+        if (!heroSugg.classList.contains('active')) renderHeroSuggestions();
+        if (heroLastMatches.length > 0) {
+            e.preventDefault();
+            setHeroActive((heroActiveIdx + 1) % heroLastMatches.length);
+        }
+    } else if (e.key === 'ArrowUp') {
+        if (heroLastMatches.length > 0) {
+            e.preventDefault();
+            setHeroActive(heroActiveIdx <= 0 ? heroLastMatches.length - 1 : heroActiveIdx - 1);
+        }
+    } else if (e.key === 'Escape') {
+        heroSugg.classList.remove('active');
+        heroActiveIdx = -1;
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        doSearch();
+    }
+});
 
 // =============================================
 // SLUG HELPER
@@ -552,6 +686,10 @@ function loadSavedData() {
             if (parsed.newsData && parsed.newsData.length > 0) { newsData = parsed.newsData; renderNews(newsData); }
         }
     } catch (e) {}
+    try {
+        var cachedIdx = localStorage.getItem('wardSearchDesc_v1');
+        if (cachedIdx) window.wardDescBySlug = JSON.parse(cachedIdx);
+    } catch (e) {}
     renderFeatured([]);
     loadFromFirebase();
 }
@@ -582,10 +720,21 @@ function loadFromFirebase() {
             }
         }).catch(function(){});
 
-        // Featured wards from Firebase
+        // Featured wards + search index (old ward names) from Firebase
         db.collection('wards').get().then(function(snap) {
             var all = [];
-            snap.forEach(function(doc) { var d = doc.data(); d._slug = doc.id; all.push(d); });
+            var descMap = {};
+            snap.forEach(function(doc) {
+                var d = doc.data();
+                d._slug = doc.id;
+                all.push(d);
+                if (d.desc && String(d.desc).trim()) descMap[doc.id] = String(d.desc).trim();
+            });
+            window.wardDescBySlug = descMap;
+            try { localStorage.setItem('wardSearchDesc_v1', JSON.stringify(descMap)); } catch (e) {}
+            if (heroInput && heroInput.value.trim() && heroSugg && heroSugg.classList.contains('active')) {
+                renderHeroSuggestions();
+            }
             
             // Danh sách 5 phường cố định theo yêu cầu
             var fixedList = [
