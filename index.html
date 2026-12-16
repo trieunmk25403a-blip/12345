@@ -13,18 +13,18 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
-    <link rel="stylesheet" href="home.css?v=4">
+    <link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
     <!-- NAVBAR -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
-            <div class="nav-logo">
+            <a href="#hero" class="nav-logo">
                 <img src="logo.png" alt="Logo" class="logo-img">
                 <div class="logo-text">
                     <strong>CÔNG TRÌNH THANH NIÊN</strong>
                 </div>
-            </div>
+            </a>
             <ul class="nav-links" id="nav-links">
                 <li><a href="#hero" class="active">Trang chủ</a></li>
                 <li><a href="#gioi-thieu">Giới thiệu</a></li>
@@ -74,7 +74,7 @@
                 <div class="stat-info">
                     <span class="stat-label">DÂN SỐ</span>
                     <span class="stat-desc">khoảng</span>
-                    <span class="stat-value" id="stat-pop-value" data-editable="stat-pop-value" data-edit-label="Dân số">9.345.000+</span>
+                    <span class="stat-value" id="stat-pop-value" data-editable="stat-pop-value" data-edit-label="Dân số">14.000.000+</span>
                     <span class="stat-unit">người</span>
                 </div>
             </div>
@@ -83,7 +83,7 @@
                 <div class="stat-info">
                     <span class="stat-label">DIỆN TÍCH</span>
                     <span class="stat-desc">khoảng</span>
-                    <span class="stat-value" id="stat-area-value" data-editable="stat-area-value" data-edit-label="Diện tích">2.095 km²</span>
+                    <span class="stat-value" id="stat-area-value" data-editable="stat-area-value" data-edit-label="Diện tích">6.772</span>
                     <span class="stat-unit">km²</span>
                 </div>
             </div>
@@ -131,13 +131,13 @@
             <div class="explore-card" onclick="window.location.href='hcm_map.html'">
                 <div class="explore-icon"><i class="fas fa-map"></i></div>
                 <h3>BẢN ĐỒ HÀNH CHÍNH</h3>
-                <p>Khám phá bản đồ các xã phường mới của TP. HCM sau sáp nhập</p>
+                <p>Khám phá bản đồ các xã, phường, đặc khu mới của TP.HCM sau sáp nhập</p>
                 <span class="explore-link">Xem bản đồ <i class="fas fa-arrow-right"></i></span>
             </div>
             <div class="explore-card" onclick="scrollToSection('gioi-thieu')">
                 <div class="explore-icon"><i class="fas fa-book-open"></i></div>
                 <h3>GIỚI THIỆU ĐỊA PHƯƠNG</h3>
-                <p>Tìm hiểu về lịch sử, văn hóa, kinh tế các xã phường mới</p>
+                <p>Tìm hiểu về lịch sử, văn hóa, kinh tế các xã, phường, đặc khu mới</p>
                 <span class="explore-link">Khám phá <i class="fas fa-arrow-right"></i></span>
             </div>
             <div class="explore-card" onclick="scrollToSection('tin-tuc')">
@@ -163,7 +163,7 @@
     <section class="news-section" id="tin-tuc">
         <h2 class="section-title">TIN TỨC & SỰ KIỆN</h2>
         <div class="news-grid" id="news-grid">
-            <p class="no-data-msg">Chưa có tin tức. Hãy nhập dữ liệu từ file Excel.</p>
+            <p class="no-data-msg">Đang cập nhật tin tức và sự kiện mới nhất...</p>
         </div>
     </section>
 
@@ -191,7 +191,7 @@
             <div class="footer-col">
                 <h4>THÔNG TIN LIÊN HỆ</h4>
                 <ul class="contact-list">
-                    <li><i class="fas fa-phone"></i> <span>(028) 3 7244 555 Exp: 6391, 6395</span></li>
+                    <li><i class="fas fa-phone"></i> <span>(028) 3 7244 555 (Ext: 6391, 6395)</span></li>
                     <li><i class="fas fa-envelope"></i> <span>doanthanhnien@uel.edu.vn</span></li>
                     <li><i class="fas fa-map-marker-alt"></i> <span>Phòng A.210, 669 Đỗ Mười, Khu phố 13, phường Linh Xuân, TP. Hồ Chí Minh</span></li>
                 </ul>
@@ -252,7 +252,7 @@
 
     <!-- Scripts -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    <script src="home.js?v=21"></script>
+    <script src="home.js?v=22"></script>
 
     <!-- Scroll-spy: highlight active nav link on scroll + auto-close mobile menu -->
     <script>

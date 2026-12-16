@@ -317,16 +317,30 @@ function renderOverviewGeoJSON(data) {
 }
 
 // =============================================
-// SEARCH
+// SEARCH (hỗ trợ gõ không dấu tiếng Việt)
 // =============================================
+function normalizeSearch(s) {
+    return (s || '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().trim();
+}
+
+function formatViNumber(val) {
+    if (val === null || val === undefined || val === '') return '';
+    const str = String(val).trim();
+    if (/^\d{4,}$/.test(str)) return Number(str).toLocaleString('vi-VN');
+    return str;
+}
+
 const heroInput = document.getElementById('hero-search-input');
 const heroSugg = document.getElementById('hero-suggestions');
 
 heroInput.addEventListener('input', function () {
-    const q = this.value.toLowerCase().trim();
+    const q = normalizeSearch(this.value);
     heroSugg.innerHTML = '';
     if (!q) { heroSugg.classList.remove('active'); return; }
-    const matches = WARD_LIST.filter(w => w.toLowerCase().includes(q)).slice(0, 10);
+    const matches = WARD_LIST.filter(w => normalizeSearch(w).includes(q)).slice(0, 10);
     if (matches.length > 0) {
         heroSugg.classList.add('active');
         matches.forEach(name => {
@@ -343,9 +357,9 @@ document.addEventListener('click', e => {
 });
 
 function doSearch() {
-    const q = heroInput.value.trim();
+    const q = normalizeSearch(heroInput.value);
     if (!q) return;
-    const match = WARD_LIST.find(w => w.toLowerCase().includes(q.toLowerCase()));
+    const match = WARD_LIST.find(w => normalizeSearch(w).includes(q));
     if (match) window.location.href = 'hcm_map.html#' + toSlug(match);
 }
 
@@ -506,13 +520,17 @@ function applySiteData(d) {
     if (!d) return;
     if (d.tieu_de) document.getElementById('hero-title').innerHTML = d.tieu_de.replace(/\\n/g, '<br>');
     if (d.mo_ta_ngan) document.getElementById('hero-subtitle').textContent = d.mo_ta_ngan;
-    if (d.dan_so_tong) document.getElementById('stat-pop-value').textContent = d.dan_so_tong;
-    if (d.dien_tich_tong) document.getElementById('stat-area-value').textContent = d.dien_tich_tong;
+    if (d.dan_so_tong) document.getElementById('stat-pop-value').textContent = formatViNumber(String(d.dan_so_tong).replace(/\s*người$/i, ''));
+    if (d.dien_tich_tong) document.getElementById('stat-area-value').textContent = formatViNumber(String(d.dien_tich_tong).replace(/\s*km²?$/i, ''));
     if (d.tru_so_chinh) document.getElementById('stat-hq-value').textContent = d.tru_so_chinh;
-    if (d.gioi_thieu) document.getElementById('intro-body').innerHTML = '<p>' + d.gioi_thieu + '</p>';
+    if (d.gioi_thieu) {
+        var cleanIntro = String(d.gioi_thieu).replace(/<p>\s*<\/p>/gi, '').trim();
+        document.getElementById('intro-body').innerHTML = /^<p[\s>]/i.test(cleanIntro) ? cleanIntro : ('<p>' + cleanIntro + '</p>');
+    }
     if (d.gioi_thieu_title) document.getElementById('intro-heading').textContent = d.gioi_thieu_title.replace(/\s*Mới$/i, '');
     if (d.banner_url) {
         var bi = document.getElementById('hero-bg-img');
+        bi.onerror = function() { this.onerror = null; this.src = '3.jpg'; this.style.opacity = '0.25'; };
         bi.src = d.banner_url;
         bi.style.opacity = '0.4';
     }
@@ -614,8 +632,14 @@ function renderFeaturedFB(wards) {
             : '<div class="featured-card-map" style="height:180px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;color:white;font-size:2rem;"><i class="fas fa-image"></i></div>';
         
         var meta = '';
-        if (w.population) meta += '<span>Dân số: ' + w.population + ' người</span>';
-        if (w.area) meta += '<span>Diện tích: ' + w.area + ' km²</span>';
+        if (w.population) {
+            var popClean = formatViNumber(String(w.population).replace(/\s*người$/i, ''));
+            meta += '<span>Dân số: ' + popClean + ' người</span>';
+        }
+        if (w.area) {
+            var areaClean = String(w.area).trim().replace(/\s*km²?$/i, '').replace('.', ',');
+            meta += '<span>Diện tích: ' + areaClean + ' km²</span>';
+        }
         
         return '<div class="featured-card" onclick="window.location.href=\'hcm_map.html#' + slug + '\'">' +
             imgH + '<div class="featured-card-body"><h4>' + (w.name || '') + '</h4>' +
