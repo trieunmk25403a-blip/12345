@@ -150,7 +150,6 @@ body {
    ============================================= */
 .hero {
     position: relative;
-    z-index: 20;
     min-height: 520px;
     display: flex;
     align-items: center;
@@ -162,6 +161,7 @@ body {
 .hero-bg {
     position: absolute;
     inset: 0;
+    z-index: 0;
     overflow: hidden;
 }
 .hero-bg-img {
@@ -178,7 +178,6 @@ body {
 }
 .hero-content {
     position: relative;
-    z-index: 2;
     text-align: center;
     padding: 60px 30px;
     max-width: 1200px;
@@ -210,6 +209,7 @@ body {
 }
 .hero-search {
     position: relative;
+    z-index: 30;
     display: flex;
     align-items: center;
     background: white;

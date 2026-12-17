@@ -11,7 +11,7 @@
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="home.css?v=6">
+    <link rel="stylesheet" href="home.css?v=7">
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -664,7 +664,7 @@
             grid-template-columns: 1fr !important;
         }
 
-        /* ROW 4: Media + Heritage - align start để không kéo dãn khoảng trắng, tự xếp dọc full-width khi nhiều mục */
+        /* ROW 4: Media + Heritage - align start để không kéo dãn khoảng trắng, tự cân tỷ lệ hoặc xếp dọc full-width */
         .d-row-4 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -673,8 +673,12 @@
             margin-bottom: 30px;
         }
 
-        .d-row-4.equal-pair {
-            align-items: stretch;
+        .d-row-4.ratio-media-wide {
+            grid-template-columns: 1.45fr 1fr;
+        }
+
+        .d-row-4.ratio-heritage-wide {
+            grid-template-columns: 1fr 1.45fr;
         }
 
         .d-row-4.stacked-row {
@@ -882,9 +886,9 @@
 
         .timeline-item {
             flex: 1;
-            min-width: 130px;
+            min-width: 165px;
             position: relative;
-            padding: 30px 10px 0;
+            padding: 32px 14px 4px;
             text-align: center;
         }
 
@@ -961,16 +965,16 @@
         }
 
         .timeline-year {
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 0.88rem;
+            font-weight: 800;
             color: var(--primary);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .timeline-desc {
-            font-size: 0.75rem;
+            font-size: 0.82rem;
             color: var(--text-medium);
-            line-height: 1.4;
+            line-height: 1.55;
         }
 
         /* HERITAGE - adaptive grid */
@@ -985,6 +989,16 @@
             grid-template-columns: 1fr;
         }
 
+        .d-heritage-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .d-row-4.stacked-row .d-heritage-grid.cols-2 {
+            max-width: 920px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
         .d-heritage-grid.cols-3 {
             grid-template-columns: repeat(3, 1fr);
         }
@@ -993,17 +1007,40 @@
             grid-template-columns: repeat(4, 1fr);
         }
 
-        /* Khi chỉ có 1 công trình và hiển thị toàn chiều rộng: dạng thẻ ngang nổi bật */
+        /* Hàng lẻ (5, 7, 11, 15...): flex căn giữa hàng cuối, cùng kích thước thẻ, không bị khuyết góc */
+        .d-heritage-grid.flex-center-3,
+        .d-heritage-grid.flex-center-4 {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 16px;
+        }
+
+        .d-heritage-grid.flex-center-3 .heritage-item {
+            flex: 0 0 calc((100% - 32px) / 3);
+            max-width: calc((100% - 32px) / 3);
+        }
+
+        .d-heritage-grid.flex-center-4 .heritage-item {
+            flex: 0 0 calc((100% - 48px) / 4);
+            max-width: calc((100% - 48px) / 4);
+        }
+
+        /* Khi chỉ có 1 công trình và hiển thị toàn chiều rộng: thẻ ngang gọn gàng, không để khoảng trắng lớn */
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature {
             grid-template-columns: 1fr;
+            max-width: 780px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-item {
             display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 24px;
+            grid-template-columns: minmax(220px, 340px) 1fr;
+            gap: 22px;
             align-items: center;
-            padding: 16px;
+            padding: 14px;
         }
 
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-img-wrap {
@@ -1011,19 +1048,23 @@
         }
 
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-item img {
-            aspect-ratio: 16/10;
+            aspect-ratio: 4/3;
             margin-bottom: 0;
         }
 
+        .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-info {
+            padding: 4px 6px;
+        }
+
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-info h4 {
-            font-size: 1.15rem;
-            margin-bottom: 10px;
+            font-size: 1.12rem;
+            margin-bottom: 8px;
             color: var(--primary-dark);
         }
 
         .d-row-4.stacked-row .d-heritage-grid.cols-1-feature .heritage-info p {
-            font-size: 0.92rem;
-            line-height: 1.65;
+            font-size: 0.9rem;
+            line-height: 1.6;
             color: var(--text-medium);
         }
 
@@ -1116,10 +1157,21 @@
             height: 115px;
             border-radius: 50%;
             margin: 0 auto 14px;
-            background-size: cover;
-            background-position: center top;
+            overflow: hidden;
+            background: var(--primary-light);
             border: 3px solid var(--primary-light);
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.13);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .char-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
         }
 
         .char-img-placeholder {
@@ -1145,6 +1197,85 @@
         }
 
         /* MEDIA - adaptive balanced grid */
+        .d-media-body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Bento: 1 video + 2 ảnh xếp cân đối không dư khoảng trắng (2:1 khớp đúng tỉ lệ 16:9) */
+        .d-media-body.media-bento-2v1 {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .d-media-body.media-bento-2v1 > *,
+        .d-media-body.media-pair-1v1 > * {
+            min-width: 0;
+        }
+
+        .d-media-body.media-bento-2v1 .video-grid {
+            order: 1;
+            display: block !important;
+            margin: 0;
+        }
+
+        .d-media-body.media-bento-2v1 .video-grid .video-item {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+        }
+
+        .d-media-body.media-bento-2v1 .gallery {
+            order: 2;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 0 !important;
+            height: 0;
+            min-height: 100%;
+        }
+
+        .d-media-body.media-bento-2v1 .gallery .img-item {
+            aspect-ratio: auto;
+            height: 100%;
+            width: 100%;
+            min-height: 0;
+        }
+
+        /* Pair: 1 video + 1 ảnh nằm ngang cân đối */
+        .d-media-body.media-pair-1v1 {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .d-media-body.media-pair-1v1 .video-grid {
+            order: 1;
+            display: block !important;
+            margin: 0;
+        }
+
+        .d-media-body.media-pair-1v1 .gallery {
+            order: 2;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: minmax(0, 1fr);
+            max-width: none !important;
+            margin: 0 !important;
+            height: 0;
+            min-height: 100%;
+        }
+
+        .d-media-body.media-pair-1v1 .gallery .img-item {
+            height: 100%;
+            width: 100%;
+            min-height: 0;
+            aspect-ratio: auto;
+        }
+
         .gallery {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -1155,6 +1286,10 @@
             grid-template-columns: 1fr;
         }
 
+        .gallery.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
         .gallery.cols-3 {
             grid-template-columns: repeat(3, 1fr);
         }
@@ -1163,15 +1298,42 @@
             grid-template-columns: repeat(4, 1fr);
         }
 
+        .gallery.flex-center-3,
+        .gallery.flex-center-4 {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .gallery.flex-center-3 .img-item {
+            flex: 0 0 calc((100% - 28px) / 3);
+            max-width: calc((100% - 28px) / 3);
+        }
+
+        .gallery.flex-center-4 .img-item {
+            flex: 0 0 calc((100% - 42px) / 4);
+            max-width: calc((100% - 42px) / 4);
+        }
+
         .d-row-4.stacked-row .gallery.cols-1 {
-            max-width: 820px;
+            max-width: 900px;
+            width: 100%;
             margin-left: auto;
             margin-right: auto;
         }
 
         .d-row-4.stacked-row .gallery.cols-1 .img-item {
             aspect-ratio: 16 / 9;
+            max-height: 480px;
             border-radius: 12px;
+        }
+
+        .d-row-4.stacked-row .gallery.cols-2 {
+            max-width: 1040px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .d-row-4.stacked-row .gallery.cols-2 .img-item {
@@ -1276,9 +1438,41 @@
             grid-template-columns: 1fr;
         }
 
-        .d-row-4.stacked-row .video-grid.vid-1 {
-            max-width: 680px;
+        /* Khung trình chiếu gọn đẹp khi có 1 video nằm riêng phía dưới ảnh (tránh trơ trọi giữa nền trắng) */
+        .video-grid.video-stage {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #0f1d36 0%, #19315c 100%);
+            padding: 18px 22px 22px;
+            border-radius: 14px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .video-stage-label {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .video-stage-label i {
+            color: #ff4d4f;
+            font-size: 0.95rem;
+        }
+
+        .video-grid.video-stage .video-item {
+            max-width: 820px;
+            width: 100%;
             margin: 0 auto;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .video-item {
@@ -1313,7 +1507,7 @@
             gap: 44px;
         }
 
-        .d-row-3.single-col #col-contact-info {
+        .d-row-3.single-col .contact-cols-wrap.has-both-cols #col-contact-info {
             border-left: 1px solid var(--border);
             padding-left: 40px;
         }
@@ -2322,8 +2516,18 @@
                 grid-template-columns: repeat(3, 1fr);
             }
 
+            .d-heritage-grid.flex-center-4 .heritage-item {
+                flex: 0 0 calc((100% - 32px) / 3);
+                max-width: calc((100% - 32px) / 3);
+            }
+
             .gallery.cols-4 {
                 grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gallery.flex-center-4 .img-item {
+                flex: 0 0 calc((100% - 28px) / 3);
+                max-width: calc((100% - 28px) / 3);
             }
 
             /* Timeline: scroll ngang nếu cần */
@@ -2371,8 +2575,40 @@
             .d-row-1,
             .d-row-2,
             .d-row-3,
-            .d-row-4 {
+            .d-row-4,
+            .d-row-4.ratio-media-wide,
+            .d-row-4.ratio-heritage-wide {
                 grid-template-columns: 1fr;
+            }
+
+            .d-media-body.media-bento-2v1,
+            .d-media-body.media-pair-1v1 {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .d-media-body.media-bento-2v1 .gallery,
+            .d-media-body.media-pair-1v1 .gallery {
+                order: 1;
+                grid-template-rows: auto;
+                height: auto;
+                min-height: 0;
+            }
+
+            .d-media-body.media-bento-2v1 .gallery {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+
+            .d-media-body.media-bento-2v1 .video-grid,
+            .d-media-body.media-pair-1v1 .video-grid {
+                order: 2;
+            }
+
+            .d-media-body.media-bento-2v1 .gallery .img-item,
+            .d-media-body.media-pair-1v1 .gallery .img-item {
+                aspect-ratio: 16 / 10;
+                height: auto;
             }
 
             .d-heritage-grid.cols-3,
@@ -2380,9 +2616,21 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
+            .d-heritage-grid.flex-center-3 .heritage-item,
+            .d-heritage-grid.flex-center-4 .heritage-item {
+                flex: 0 0 calc((100% - 16px) / 2);
+                max-width: calc((100% - 16px) / 2);
+            }
+
             .gallery.cols-3,
             .gallery.cols-4 {
                 grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gallery.flex-center-3 .img-item,
+            .gallery.flex-center-4 .img-item {
+                flex: 0 0 calc((100% - 14px) / 2);
+                max-width: calc((100% - 14px) / 2);
             }
 
             #mini-map {
@@ -2578,7 +2826,7 @@
                 grid-template-columns: 1fr;
             }
 
-            .d-row-3.single-col #col-contact-info {
+            .d-row-3.single-col .contact-cols-wrap.has-both-cols #col-contact-info {
                 border-left: none;
                 padding-left: 0;
                 border-top: 1px solid var(--border);
@@ -2955,6 +3203,12 @@
                 grid-template-columns: 1fr;
             }
 
+            .d-heritage-grid.flex-center-3 .heritage-item,
+            .d-heritage-grid.flex-center-4 .heritage-item {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
             .gallery,
             .gallery.cols-1,
             .gallery.cols-2,
@@ -2963,6 +3217,20 @@
             .gallery.cols-4,
             .video-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .gallery.flex-center-3 .img-item,
+            .gallery.flex-center-4 .img-item {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
+            .d-media-body.media-bento-2v1 .gallery {
+                grid-template-columns: 1fr !important;
+            }
+
+            .video-grid.video-stage {
+                padding: 12px;
             }
 
             .heritage-item:last-child:nth-child(odd) {
@@ -3245,7 +3513,7 @@
                         <h3 id="media-card-title">Hình ảnh tiêu biểu</h3>
                         <span class="d-count-badge" id="media-count-badge"></span>
                     </div>
-                    <div class="d-card-body">
+                    <div class="d-card-body d-media-body" id="detail-media-body">
                         <div class="d-media-grid gallery" id="detail-gallery">
                             <!-- populated by JS -->
                         </div>
@@ -4743,13 +5011,15 @@
                     if (el) el.textContent = '';
                 });
 
-                // Clear gallery to prevent duplicates
+                // Clear gallery & media classes to prevent duplicates/stale layout
+                var mediaBodyReset = document.getElementById('detail-media-body');
+                if (mediaBodyReset) mediaBodyReset.classList.remove('media-bento-2v1', 'media-pair-1v1');
                 var gallery = document.querySelector('.gallery');
                 if (gallery) gallery.innerHTML = '';
 
                 // Hide video grid by default
                 var videoGrid = document.getElementById('video-grid');
-                if (videoGrid) { videoGrid.style.display = 'none'; videoGrid.innerHTML = ''; }
+                if (videoGrid) { videoGrid.style.display = 'none'; videoGrid.innerHTML = ''; videoGrid.classList.remove('vid-1', 'video-stage'); }
 
                 // Override with Firestore data if available
                 db.collection('wards').doc(slug).get().then(doc => {
@@ -4827,13 +5097,117 @@
                             caption: feature.properties.name + (validImages.length > 1 ? ` (Ảnh ${idx + 1}/${validImages.length})` : '')
                         }));
 
-                        // HERITAGES (CHỈ hiển thị công trình có ảnh chuẩn; ảnh lỗi tự ẩn sạch thẻ)
+                        // HERITAGES (CHỈ hiển thị công trình có ảnh chuẩn; ảnh lỗi tự ẩn sạch thẻ và tự cân lại lưới)
                         var cardHeritage = document.getElementById('card-heritage');
                         var detailHeritageGrid = document.getElementById('detail-heritage-grid');
                         var heritageBadge = document.getElementById('heritage-count-badge');
+                        var cardMedia = document.getElementById('card-media');
+                        var mediaBody = document.getElementById('detail-media-body');
+                        var mediaTitle = document.getElementById('media-card-title');
+                        var mediaBadge = document.getElementById('media-count-badge');
+                        var detailGallery = document.getElementById('detail-gallery');
+                        var videoGrid = document.getElementById('video-grid');
+
+                        function updateRow4Layout() {
+                            const row4 = document.getElementById('row-media-heritage');
+                            if (!row4) return;
+                            const imgCount = detailGallery ? detailGallery.querySelectorAll('.img-item').length : 0;
+                            const vidCount = videoGrid ? videoGrid.querySelectorAll('.video-item').length : 0;
+                            const heritageCount = detailHeritageGrid ? detailHeritageGrid.querySelectorAll('.heritage-item').length : 0;
+
+                            // Cập nhật tiêu đề, badge và ẩn/hiện từng thẻ theo số mục thực tế còn sống
+                            if (cardHeritage) cardHeritage.style.display = heritageCount > 0 ? 'block' : 'none';
+                            if (heritageBadge) heritageBadge.textContent = heritageCount > 0 ? (heritageCount + ' công trình') : '';
+
+                            const hasImgs = imgCount > 0;
+                            const hasVids = vidCount > 0;
+                            if (cardMedia) cardMedia.style.display = (hasImgs || hasVids) ? 'block' : 'none';
+                            if (detailGallery) detailGallery.style.display = hasImgs ? '' : 'none';
+                            if (videoGrid) videoGrid.style.display = hasVids ? '' : 'none';
+                            if (mediaTitle) {
+                                if (hasImgs && hasVids) mediaTitle.textContent = 'Hình ảnh & Video';
+                                else if (hasImgs) mediaTitle.textContent = 'Hình ảnh tiêu biểu';
+                                else mediaTitle.textContent = 'Video giới thiệu';
+                            }
+                            if (mediaBadge) {
+                                const parts = [];
+                                if (hasImgs) parts.push(imgCount + ' ảnh');
+                                if (hasVids) parts.push(vidCount + ' video');
+                                mediaBadge.textContent = parts.join(' · ');
+                            }
+
+                            const mediaVis = hasImgs || hasVids;
+                            const heritageVis = heritageCount > 0;
+                            row4.style.display = (mediaVis || heritageVis) ? 'grid' : 'none';
+
+                            // Xếp dọc full-width khi chỉ có 1 thẻ, hoặc có video, hoặc từ 3 ảnh / 3 công trình trở lên
+                            const isStacked = !(mediaVis && heritageVis) || vidCount >= 1 || imgCount >= 3 || heritageCount >= 3;
+                            row4.classList.toggle('stacked-row', isStacked);
+                            row4.classList.toggle('ratio-media-wide', !isStacked && imgCount === 2 && heritageCount === 1);
+                            row4.classList.toggle('ratio-heritage-wide', !isStacked && imgCount === 1 && heritageCount === 2);
+
+                            // Bố cục bên trong thẻ Media (kết hợp ảnh + video cân đối, không để trống hai bên)
+                            if (mediaBody) {
+                                mediaBody.classList.remove('media-bento-2v1', 'media-pair-1v1');
+                                if (isStacked && vidCount === 1 && imgCount === 2) {
+                                    mediaBody.classList.add('media-bento-2v1');
+                                } else if (isStacked && vidCount === 1 && imgCount === 1) {
+                                    mediaBody.classList.add('media-pair-1v1');
+                                }
+                            }
+
+                            const isInlineVidBento = mediaBody && (mediaBody.classList.contains('media-bento-2v1') || mediaBody.classList.contains('media-pair-1v1'));
+
+                            if (detailGallery) {
+                                detailGallery.style.marginBottom = '0';
+                                detailGallery.classList.remove('cols-1', 'cols-2', 'cols-3', 'cols-3-bento', 'cols-4', 'flex-center-3', 'flex-center-4');
+                                if (!isInlineVidBento) {
+                                    if (isStacked) {
+                                        if (imgCount === 1) detailGallery.classList.add('cols-1');
+                                        else if (imgCount === 2) detailGallery.classList.add('cols-2');
+                                        else if (imgCount === 3 || imgCount === 6) detailGallery.classList.add('cols-3');
+                                        else if (imgCount === 4 || imgCount === 8) detailGallery.classList.add('cols-4');
+                                        else if (imgCount === 5) detailGallery.classList.add('flex-center-3');
+                                        else if (imgCount >= 7) detailGallery.classList.add('flex-center-4');
+                                    } else {
+                                        if (imgCount === 1) detailGallery.classList.add('cols-1');
+                                        else detailGallery.classList.add('cols-2');
+                                    }
+                                }
+                            }
+
+                            if (videoGrid) {
+                                const useStage = vidCount === 1 && !isInlineVidBento;
+                                videoGrid.classList.toggle('vid-1', vidCount === 1);
+                                videoGrid.classList.toggle('video-stage', useStage);
+                                const existingLbl = videoGrid.querySelector('.video-stage-label');
+                                if (useStage && !existingLbl) {
+                                    const lbl = document.createElement('div');
+                                    lbl.className = 'video-stage-label';
+                                    lbl.innerHTML = '<i class="fab fa-youtube"></i><span>Video giới thiệu</span>';
+                                    videoGrid.insertBefore(lbl, videoGrid.firstChild);
+                                } else if (!useStage && existingLbl) {
+                                    existingLbl.remove();
+                                }
+                            }
+
+                            if (detailHeritageGrid) {
+                                detailHeritageGrid.classList.remove('vertical', 'cols-1', 'cols-1-feature', 'cols-2', 'cols-3', 'cols-4', 'flex-center-3', 'flex-center-4');
+                                if (isStacked) {
+                                    if (heritageCount === 1) detailHeritageGrid.classList.add('cols-1-feature');
+                                    else if (heritageCount === 2) detailHeritageGrid.classList.add('cols-2');
+                                    else if (heritageCount === 3 || heritageCount === 6) detailHeritageGrid.classList.add('cols-3');
+                                    else if (heritageCount === 4 || heritageCount === 8) detailHeritageGrid.classList.add('cols-4');
+                                    else if (heritageCount === 5) detailHeritageGrid.classList.add('flex-center-3');
+                                    else if (heritageCount >= 7) detailHeritageGrid.classList.add('flex-center-4');
+                                } else {
+                                    if (heritageCount === 1) detailHeritageGrid.classList.add('cols-1');
+                                    else detailHeritageGrid.classList.add('cols-2');
+                                }
+                            }
+                        }
+
                         if (validHeritages.length > 0) {
-                            cardHeritage.style.display = 'block';
-                            if (heritageBadge) heritageBadge.textContent = validHeritages.length + ' công trình';
                             detailHeritageGrid.innerHTML = '';
                             validHeritages.forEach((h, idx) => {
                                 const item = document.createElement('div');
@@ -4847,17 +5221,7 @@
                                 img.onclick = function () { openLightbox(heritageLightboxItems, idx); };
                                 img.onerror = function () {
                                     item.remove();
-                                    const rem = detailHeritageGrid.querySelectorAll('.heritage-item').length;
-                                    if (heritageBadge) heritageBadge.textContent = rem > 0 ? (rem + ' công trình') : '';
-                                    if (rem === 0) {
-                                        cardHeritage.style.display = 'none';
-                                        const r4 = document.getElementById('row-media-heritage');
-                                        const cm = document.getElementById('card-media');
-                                        if (r4) {
-                                            if (!cm || cm.style.display === 'none') r4.style.display = 'none';
-                                            else r4.classList.add('stacked-row');
-                                        }
-                                    }
+                                    updateRow4Layout();
                                 };
                                 imgWrap.appendChild(img);
                                 const info = document.createElement('div');
@@ -4868,10 +5232,10 @@
                                 detailHeritageGrid.appendChild(item);
                             });
                         } else {
-                            cardHeritage.style.display = 'none';
+                            detailHeritageGrid.innerHTML = '';
                         }
 
-                        // CHARACTERS (CHỈ hiển thị nhân vật có ảnh chân dung chuẩn)
+                        // CHARACTERS (CHỈ hiển thị nhân vật có ảnh chân dung chuẩn; fallback gọn nếu ảnh lỗi)
                         var cardChars = document.getElementById('card-chars');
                         var detailCharactersGrid = document.getElementById('detail-characters-grid');
                         var charsBadge = document.getElementById('chars-count-badge');
@@ -4883,14 +5247,25 @@
                                 const imgUrl = driveToImg(c.img);
                                 const div = document.createElement('div');
                                 div.className = 'char-item';
-                                div.innerHTML = `<div class="char-img" style="background-image: url('${imgUrl}'); background-color: #e8f0fe;" title="${escapeHtml(c.name)}"></div><h4>${escapeHtml(c.name)}</h4>${c.role ? `<p>${escapeHtml(c.role)}</p>` : ''}`;
-                                const avatar = div.querySelector('.char-img');
-                                if (avatar) {
-                                    avatar.style.cursor = 'pointer';
-                                    avatar.onclick = function () {
-                                        openLightbox([{ src: imgUrl, caption: c.name + (c.role ? ' — ' + c.role : '') }], 0);
-                                    };
-                                }
+                                const avatar = document.createElement('div');
+                                avatar.className = 'char-img';
+                                avatar.title = c.name;
+                                avatar.style.cursor = 'pointer';
+                                const im = document.createElement('img');
+                                im.src = imgUrl;
+                                im.alt = c.name;
+                                im.loading = 'lazy';
+                                im.onerror = function () {
+                                    avatar.innerHTML = '<i class="fas fa-user" style="color:var(--primary);font-size:2.1rem;"></i>';
+                                    avatar.style.cursor = 'default';
+                                    avatar.onclick = null;
+                                };
+                                avatar.appendChild(im);
+                                avatar.onclick = function () {
+                                    openLightbox([{ src: imgUrl, caption: c.name + (c.role ? ' — ' + c.role : '') }], 0);
+                                };
+                                div.appendChild(avatar);
+                                div.insertAdjacentHTML('beforeend', `<h4>${escapeHtml(c.name)}</h4>${c.role ? `<p>${escapeHtml(c.role)}</p>` : ''}`);
                                 detailCharactersGrid.appendChild(div);
                             });
                         } else {
@@ -4898,75 +5273,42 @@
                         }
 
                         // MEDIA (Images and Videos)
-                        var cardMedia = document.getElementById('card-media');
-                        var mediaTitle = document.getElementById('media-card-title');
-                        var mediaBadge = document.getElementById('media-count-badge');
-                        var detailGallery = document.getElementById('detail-gallery');
-                        var videoGrid = document.getElementById('video-grid');
                         const hasImages = validImages.length > 0;
                         const hasVideos = validVideos.length > 0;
 
-                        if (hasImages || hasVideos) {
-                            cardMedia.style.display = 'block';
-                            if (mediaTitle) {
-                                if (hasImages && hasVideos) mediaTitle.textContent = 'Hình ảnh & Video';
-                                else if (hasImages) mediaTitle.textContent = 'Hình ảnh tiêu biểu';
-                                else mediaTitle.textContent = 'Video giới thiệu';
-                            }
-                            if (mediaBadge) {
-                                const parts = [];
-                                if (hasImages) parts.push(validImages.length + ' ảnh');
-                                if (hasVideos) parts.push(validVideos.length + ' video');
-                                mediaBadge.textContent = parts.join(' · ');
-                            }
-
-                            if (hasImages) {
-                                detailGallery.style.display = 'grid';
-                                detailGallery.innerHTML = '';
-                                validImages.forEach((url, idx) => {
-                                    const imgUrl = driveToImg(url);
-                                    const deleteBtn = isAdmin ? `<button class="img-delete-btn" onclick="deleteGalleryImage(${idx}, event)" title="Xóa ảnh">×</button>` : '';
-                                    const div = document.createElement('div');
-                                    div.className = 'img-item';
-                                    div.title = 'Nhấn để phóng to ảnh';
-                                    const im = document.createElement('img');
-                                    im.src = imgUrl;
-                                    im.alt = feature.properties.name;
-                                    im.loading = 'lazy';
-                                    im.onerror = function () {
-                                        div.remove();
-                                        const rem = detailGallery.querySelectorAll('.img-item').length;
-                                        if (rem === 0 && !hasVideos) {
-                                            cardMedia.style.display = 'none';
-                                            const r4 = document.getElementById('row-media-heritage');
-                                            const ch = document.getElementById('card-heritage');
-                                            if (r4) {
-                                                if (!ch || ch.style.display === 'none') r4.style.display = 'none';
-                                                else r4.classList.add('stacked-row');
-                                            }
-                                        }
-                                    };
-                                    div.appendChild(im);
-                                    if (deleteBtn) div.insertAdjacentHTML('beforeend', deleteBtn);
-                                    div.onclick = function () { openLightbox(galleryLightboxItems, idx); };
-                                    detailGallery.appendChild(div);
-                                });
-                            } else {
-                                detailGallery.style.display = 'none';
-                            }
-
-                            if (hasVideos) {
-                                videoGrid.style.display = 'grid';
-                                videoGrid.innerHTML = '';
-                                validVideos.forEach(url => {
-                                    const embedUrl = ytToEmbed(url);
-                                    videoGrid.innerHTML += `<div class="video-item"><iframe src="${embedUrl}" style="width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
-                                });
-                            } else {
-                                videoGrid.style.display = 'none';
-                            }
+                        if (hasImages) {
+                            detailGallery.innerHTML = '';
+                            validImages.forEach((url, idx) => {
+                                const imgUrl = driveToImg(url);
+                                const deleteBtn = isAdmin ? `<button class="img-delete-btn" onclick="deleteGalleryImage(${idx}, event)" title="Xóa ảnh">×</button>` : '';
+                                const div = document.createElement('div');
+                                div.className = 'img-item';
+                                div.title = 'Nhấn để phóng to ảnh';
+                                const im = document.createElement('img');
+                                im.src = imgUrl;
+                                im.alt = feature.properties.name;
+                                im.loading = 'lazy';
+                                im.onerror = function () {
+                                    div.remove();
+                                    updateRow4Layout();
+                                };
+                                div.appendChild(im);
+                                if (deleteBtn) div.insertAdjacentHTML('beforeend', deleteBtn);
+                                div.onclick = function () { openLightbox(galleryLightboxItems, idx); };
+                                detailGallery.appendChild(div);
+                            });
                         } else {
-                            cardMedia.style.display = 'none';
+                            detailGallery.innerHTML = '';
+                        }
+
+                        if (hasVideos) {
+                            videoGrid.innerHTML = '';
+                            validVideos.forEach(url => {
+                                const embedUrl = ytToEmbed(url);
+                                videoGrid.innerHTML += `<div class="video-item"><iframe src="${embedUrl}" style="width:100%;height:100%;border:none" allowfullscreen></iframe></div>`;
+                            });
+                        } else {
+                            videoGrid.innerHTML = '';
                         }
 
                         // CONTACT & ADMIN INFO
@@ -4998,11 +5340,8 @@
                             if (d.hcc) { eHcc.style.display = 'flex'; eHcc.querySelector('.val').innerHTML = createMapLink(d.hcc); } else eHcc.style.display = 'none';
                             if (d.mttq) { eMttq.style.display = 'flex'; eMttq.querySelector('.val').innerHTML = createMapLink(d.mttq); } else eMttq.style.display = 'none';
 
-                            if (!d.danguy && !d.organization && !d.hcc && !d.mttq) {
-                                document.getElementById('col-admin-info').style.display = 'none';
-                            } else {
-                                document.getElementById('col-admin-info').style.display = 'block';
-                            }
+                            const hasAdminCol = !!(d.danguy || d.organization || d.hcc || d.mttq);
+                            document.getElementById('col-admin-info').style.display = hasAdminCol ? 'block' : 'none';
 
                             // Contact info
                             const ePhone = document.getElementById('contact-phone');
@@ -5024,11 +5363,11 @@
                             if (d.web) { eWeb.style.display = 'flex'; eWeb.querySelector('.val').innerHTML = createContactLink('web', d.web); } else eWeb.style.display = 'none';
                             if (d.fanpage) { eFanpage.style.display = 'flex'; eFanpage.querySelector('.val').innerHTML = createContactLink('fanpage', d.fanpage); } else eFanpage.style.display = 'none';
 
-                            if (!d.phone && !d.email && !d.web && !d.fanpage) {
-                                document.getElementById('col-contact-info').style.display = 'none';
-                            } else {
-                                document.getElementById('col-contact-info').style.display = 'block';
-                            }
+                            const hasContactCol = !!(d.phone || d.email || d.web || d.fanpage);
+                            document.getElementById('col-contact-info').style.display = hasContactCol ? 'block' : 'none';
+
+                            const contactWrap = cardContact.querySelector('.contact-cols-wrap');
+                            if (contactWrap) contactWrap.classList.toggle('has-both-cols', hasAdminCol && hasContactCol);
 
                         } else {
                             cardContact.style.display = 'none';
@@ -5051,52 +5390,7 @@
                             row3.classList.toggle('single-col', !(contactVis && charsVis));
                         }
 
-                        const row4 = document.getElementById('row-media-heritage');
-                        if (row4) {
-                            const mediaVis = cardMedia.style.display !== 'none';
-                            const heritageVis = cardHeritage.style.display !== 'none';
-                            const imgCount = validImages.length;
-                            const vidCount = validVideos.length;
-                            const heritageCount = validHeritages.length;
-
-                            row4.style.display = (mediaVis || heritageVis) ? 'grid' : 'none';
-                            const isStacked = !(mediaVis && heritageVis) || heritageCount >= 3 || imgCount >= 4 || (imgCount >= 2 && vidCount >= 1);
-                            const isEqualPair = !isStacked && mediaVis && heritageVis && vidCount === 0 && imgCount <= 2 && heritageCount <= 2;
-                            row4.classList.toggle('stacked-row', isStacked);
-                            row4.classList.toggle('equal-pair', isEqualPair);
-
-                            if (detailGallery) {
-                                detailGallery.style.marginBottom = (imgCount > 0 && vidCount > 0) ? '20px' : '0';
-                                detailGallery.classList.remove('cols-1', 'cols-2', 'cols-3', 'cols-3-bento', 'cols-4');
-                                if (isStacked) {
-                                    if (imgCount === 1) detailGallery.classList.add('cols-1');
-                                    else if (imgCount === 2) detailGallery.classList.add('cols-2');
-                                    else if (imgCount === 3) detailGallery.classList.add('cols-3');
-                                    else if (imgCount >= 4) detailGallery.classList.add('cols-4');
-                                } else {
-                                    if (imgCount === 1) detailGallery.classList.add('cols-1');
-                                    else if (imgCount === 3) detailGallery.classList.add('cols-3-bento');
-                                    else detailGallery.classList.add('cols-2');
-                                }
-                            }
-
-                            if (videoGrid) {
-                                videoGrid.classList.toggle('vid-1', vidCount === 1);
-                            }
-
-                            if (detailHeritageGrid) {
-                                detailHeritageGrid.classList.remove('vertical', 'cols-1', 'cols-1-feature', 'cols-2', 'cols-3', 'cols-4');
-                                if (isStacked) {
-                                    if (heritageCount === 1) detailHeritageGrid.classList.add('cols-1-feature');
-                                    else if (heritageCount === 2) detailHeritageGrid.classList.add('cols-2');
-                                    else if (heritageCount === 3 || heritageCount === 5 || heritageCount === 6) detailHeritageGrid.classList.add('cols-3');
-                                    else if (heritageCount >= 4) detailHeritageGrid.classList.add('cols-4');
-                                } else {
-                                    if (heritageCount === 1) detailHeritageGrid.classList.add('cols-1');
-                                    else detailHeritageGrid.classList.add('cols-2');
-                                }
-                            }
-                        }
+                        updateRow4Layout();
 
                     }
                 }).catch(function (err) { console.error('Firestore load error:', err); });
