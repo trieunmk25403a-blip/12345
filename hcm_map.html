@@ -11,7 +11,7 @@
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="home.css?v=7">
+    <link rel="stylesheet" href="home.css?v=8">
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -1493,6 +1493,149 @@
 
         .video-item:hover {
             background: #2c3e50;
+        }
+
+        /* SISTER PORTAL BANNER CARD (Phường Thới An & Xã đảo Thạnh An) */
+        .sister-portal-row {
+            margin-bottom: 24px;
+            display: none;
+        }
+        .sister-portal-card {
+            background: linear-gradient(135deg, #eef5ff 0%, #ffffff 65%);
+            border: 1.5px solid #c5daf8;
+            border-left: 5px solid var(--primary);
+            border-radius: 16px;
+            padding: 22px 26px;
+            box-shadow: 0 6px 22px rgba(26, 86, 168, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .sister-portal-card.theme-teal {
+            background: linear-gradient(135deg, #e7f7f5 0%, #ffffff 65%);
+            border-color: #b7e3dd;
+            border-left-color: #0f766e;
+            box-shadow: 0 6px 22px rgba(15, 118, 110, 0.08);
+        }
+        .sister-portal-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            flex: 1 1 380px;
+            min-width: 0;
+        }
+        .sister-portal-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--primary);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(26, 86, 168, 0.22);
+        }
+        .sister-portal-card.theme-teal .sister-portal-icon {
+            background: #0f766e;
+            box-shadow: 0 6px 14px rgba(15, 118, 110, 0.22);
+        }
+        .sister-portal-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: 50px;
+            margin-bottom: 6px;
+        }
+        .sister-portal-card.theme-teal .sister-portal-badge {
+            color: #0f766e;
+            background: #d8f3ef;
+        }
+        .sister-portal-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 0 0 6px;
+            line-height: 1.35;
+        }
+        .sister-portal-desc {
+            font-size: 0.88rem;
+            color: var(--text-medium);
+            margin: 0 0 10px;
+            line-height: 1.55;
+        }
+        .sister-portal-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .sister-portal-chips span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-medium);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d9e4f2;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        .sister-portal-card.theme-teal .sister-portal-chips span {
+            border-color: #c5e6e1;
+        }
+        .sister-portal-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 22px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 16px rgba(26, 86, 168, 0.22);
+            flex-shrink: 0;
+        }
+        .sister-portal-cta:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(26, 86, 168, 0.3);
+        }
+        .sister-portal-card.theme-teal .sister-portal-cta {
+            background: #0f766e;
+            box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
+        }
+        .sister-portal-card.theme-teal .sister-portal-cta:hover {
+            background: #115e59;
+            box-shadow: 0 10px 22px rgba(15, 118, 110, 0.3);
+        }
+        @media (max-width: 768px) {
+            .sister-portal-card {
+                padding: 18px 16px;
+                gap: 16px;
+            }
+            .sister-portal-left {
+                flex-basis: 100%;
+            }
+            .sister-portal-cta {
+                width: 100%;
+                white-space: normal;
+                text-align: center;
+                font-size: 0.85rem;
+            }
         }
 
         /* CONTACT SECTION */
@@ -3295,6 +3438,7 @@
                 <li><a href="index.html#gioi-thieu">Giới thiệu</a></li>
                 <li><a href="hcm_map.html" class="active">Bản đồ</a></li>
                 <li><a href="index.html#kham-pha">Khám phá</a></li>
+                <li><a href="index.html#cong-trinh-dia-phuong">Công trình</a></li>
                 <li><a href="index.html#tin-tuc">Tin tức</a></li>
                 <li><a href="index.html#lien-he">Liên hệ</a></li>
             </ul>
@@ -3429,6 +3573,26 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- SISTER PORTAL BANNER (Chỉ hiện tại Phường Thới An & Xã đảo Thạnh An) -->
+            <div class="sister-portal-row" id="row-sister-portal" style="display:none;">
+                <div class="sister-portal-card" id="card-sister-portal">
+                    <div class="sister-portal-left">
+                        <div class="sister-portal-icon" id="sister-portal-icon"><i class="fas fa-globe"></i></div>
+                        <div>
+                            <span class="sister-portal-badge" id="sister-portal-badge">CÔNG TRÌNH SỐ HÓA TẠI ĐỊA PHƯƠNG</span>
+                            <h3 class="sister-portal-title" id="sister-portal-title"></h3>
+                            <p class="sister-portal-desc" id="sister-portal-desc"></p>
+                            <div class="sister-portal-chips" id="sister-portal-chips"></div>
+                        </div>
+                    </div>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="sister-portal-cta" id="sister-portal-link">
+                        <i class="fas fa-globe"></i>
+                        <span id="sister-portal-btn-text">Truy cập trang web</span>
+                        <i class="fas fa-external-link-alt" style="font-size:0.78rem;"></i>
+                    </a>
                 </div>
             </div>
 
@@ -5006,6 +5170,47 @@
                     var el = document.getElementById(id);
                     if (el) el.style.display = 'none';
                 });
+
+                // Hiển thị ô đường dẫn công trình số hóa chuyên sâu cho Phường Thới An & Xã đảo Thạnh An
+                const SISTER_PORTALS = {
+                    phuongthoiantphcm: {
+                        theme: 'blue',
+                        icon: 'fas fa-landmark',
+                        badge: 'CÔNG TRÌNH THANH NIÊN THỚI AN 4.0',
+                        title: 'Cẩm nang số & Di tích số hóa – Phường Thới An',
+                        desc: 'Khám phá bản đồ vệ tinh định vị 09 di tích lịch sử – văn hóa (Vườn Cau Đỏ, 04 đình sắc phong năm 1852, 04 cơ sở tín ngưỡng), thông tin hành chính sau sáp nhập và kết nối Mini App Thới An số.',
+                        chips: ['09 di tích số hóa', '49 ảnh tư liệu', 'Bản đồ vệ tinh', 'Mini App Thới An số'],
+                        url: 'https://congtrinhsohoathoian.id.vn/',
+                        btnText: 'Truy cập congtrinhsohoathoian.id.vn'
+                    },
+                    xathaznhantphcm: {
+                        theme: 'teal',
+                        icon: 'fas fa-compass',
+                        badge: 'CÔNG TRÌNH MÙA HÈ XANH UEL',
+                        title: 'Cẩm nang điện tử – Xã đảo Thạnh An',
+                        desc: 'Khám phá bản đồ vệ tinh 25 điểm đến (tham quan, ẩm thực, lưu trú), sổ tay cẩm nang số 3D lật trang (12 trang), giờ phà Tắc Xuất, lịch trình gợi ý và 08 nguyên tắc du lịch xanh.',
+                        chips: ['25 điểm đến bản đồ số', 'Cẩm nang số 3D (12 trang)', '45 ảnh tư liệu', 'Du lịch xanh'],
+                        url: 'https://xadaothanhan.id.vn/',
+                        btnText: 'Truy cập xadaothanhan.id.vn'
+                    }
+                };
+                var rowSister = document.getElementById('row-sister-portal');
+                var cardSister = document.getElementById('card-sister-portal');
+                var portalCfg = SISTER_PORTALS[slug];
+                if (rowSister && cardSister && portalCfg) {
+                    cardSister.classList.toggle('theme-teal', portalCfg.theme === 'teal');
+                    document.getElementById('sister-portal-icon').innerHTML = `<i class="${portalCfg.icon}"></i>`;
+                    document.getElementById('sister-portal-badge').textContent = portalCfg.badge;
+                    document.getElementById('sister-portal-title').textContent = portalCfg.title;
+                    document.getElementById('sister-portal-desc').textContent = portalCfg.desc;
+                    document.getElementById('sister-portal-chips').innerHTML = portalCfg.chips.map(c => `<span><i class="fas fa-check-circle" style="color:${portalCfg.theme === 'teal' ? '#0f766e' : 'var(--primary)'};font-size:0.72rem;"></i> ${escapeHtml(c)}</span>`).join('');
+                    var linkSister = document.getElementById('sister-portal-link');
+                    linkSister.href = portalCfg.url;
+                    document.getElementById('sister-portal-btn-text').textContent = portalCfg.btnText;
+                    rowSister.style.display = 'block';
+                } else if (rowSister) {
+                    rowSister.style.display = 'none';
+                }
                 ['chars-count-badge', 'media-count-badge', 'heritage-count-badge'].forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el) el.textContent = '';

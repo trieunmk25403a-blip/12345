@@ -13,7 +13,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
-    <link rel="stylesheet" href="home.css?v=7">
+    <link rel="stylesheet" href="home.css?v=8">
 </head>
 <body>
     <!-- NAVBAR -->
@@ -30,6 +30,7 @@
                 <li><a href="#gioi-thieu">Giới thiệu</a></li>
                 <li><a href="hcm_map.html">Bản đồ</a></li>
                 <li><a href="#kham-pha">Khám phá</a></li>
+                <li><a href="#cong-trinh-dia-phuong">Công trình</a></li>
                 <li><a href="#tin-tuc">Tin tức</a></li>
                 <li><a href="#lien-he">Liên hệ</a></li>
             </ul>
@@ -157,6 +158,65 @@
             <button class="carousel-btn prev" onclick="slideCarousel(-1)"><i class="fas fa-chevron-left"></i></button>
             <div class="featured-track" id="featured-track"></div>
             <button class="carousel-btn next" onclick="slideCarousel(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </section>
+
+    <!-- CÔNG TRÌNH SỐ HÓA TẠI ĐỊA PHƯƠNG -->
+    <section class="sister-section" id="cong-trinh-dia-phuong">
+        <div class="sister-container">
+            <h2 class="section-title">CÔNG TRÌNH SỐ HÓA TẠI ĐỊA PHƯƠNG</h2>
+            <p class="sister-lead">Hai nhánh công trình số hóa chuyên sâu đã triển khai thực tế, kết nối trực tiếp từ hệ thống bản đồ 168 đơn vị hành chính TP.HCM</p>
+            <div class="sister-grid">
+                <!-- NHÁNH 1: PHƯỜNG THỚI AN -->
+                <article class="sister-card sister-card-blue">
+                    <div class="sister-card-top">
+                        <div class="sister-icon"><i class="fas fa-landmark"></i></div>
+                        <span class="sister-badge">CÔNG TRÌNH THANH NIÊN THỚI AN 4.0</span>
+                    </div>
+                    <h3 class="sister-title">Phường Thới An</h3>
+                    <p class="sister-desc">Cẩm nang số &amp; Di tích số hóa Phường Thới An — bản đồ vệ tinh định vị 09 di tích lịch sử – văn hóa, thông tin hành chính sau sáp nhập và kết nối Mini App Thới An số.</p>
+                    <div class="sister-chips">
+                        <span><i class="fas fa-map-pin"></i> 09 di tích số hóa</span>
+                        <span><i class="fas fa-images"></i> 49 ảnh tư liệu</span>
+                        <span><i class="fas fa-mobile-alt"></i> Mini App Thới An số</span>
+                    </div>
+                    <div class="sister-actions">
+                        <a href="https://congtrinhsohoathoian.id.vn/" target="_blank" rel="noopener noreferrer" class="sister-btn-primary">
+                            <i class="fas fa-globe"></i>
+                            <span>Truy cập congtrinhsohoathoian.id.vn</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                        <a href="hcm_map.html#phuongthoiantphcm" class="sister-btn-secondary">
+                            <i class="fas fa-map-marked-alt"></i> Hồ sơ bản đồ
+                        </a>
+                    </div>
+                </article>
+
+                <!-- NHÁNH 2: XÃ ĐẢO THẠNH AN -->
+                <article class="sister-card sister-card-teal">
+                    <div class="sister-card-top">
+                        <div class="sister-icon"><i class="fas fa-compass"></i></div>
+                        <span class="sister-badge">CÔNG TRÌNH MÙA HÈ XANH UEL</span>
+                    </div>
+                    <h3 class="sister-title">Xã đảo Thạnh An</h3>
+                    <p class="sister-desc">Cẩm nang điện tử Xã đảo Thạnh An — bản đồ vệ tinh 25 điểm đến, sổ tay cẩm nang số 3D lật trang (12 trang), lộ trình di chuyển và 08 nguyên tắc du lịch xanh.</p>
+                    <div class="sister-chips">
+                        <span><i class="fas fa-map-marked-alt"></i> 25 điểm đến</span>
+                        <span><i class="fas fa-book-open"></i> Cẩm nang số 3D</span>
+                        <span><i class="fas fa-leaf"></i> Du lịch xanh</span>
+                    </div>
+                    <div class="sister-actions">
+                        <a href="https://xadaothanhan.id.vn/" target="_blank" rel="noopener noreferrer" class="sister-btn-primary">
+                            <i class="fas fa-globe"></i>
+                            <span>Truy cập xadaothanhan.id.vn</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                        <a href="hcm_map.html#xathaznhantphcm" class="sister-btn-secondary">
+                            <i class="fas fa-map-marked-alt"></i> Hồ sơ bản đồ
+                        </a>
+                    </div>
+                </article>
+            </div>
         </div>
     </section>
 

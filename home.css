@@ -796,6 +796,237 @@ body.edit-mode .card-edit-overlay {
 .carousel-btn.next { right: 8px; }
 
 /* =============================================
+   SISTER PROJECTS (CÔNG TRÌNH SỐ HÓA ĐỊA PHƯƠNG)
+   ============================================= */
+.sister-section {
+    padding: 76px 30px;
+    background: linear-gradient(180deg, #eef4fc 0%, #f7faff 100%);
+    border-top: 1px solid #dce7f7;
+    border-bottom: 1px solid #dce7f7;
+}
+.sister-container {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+.sister-section .section-title {
+    margin-bottom: 16px;
+}
+.sister-lead {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 42px;
+    color: var(--text-medium);
+    font-size: 0.96rem;
+    line-height: 1.65;
+}
+.sister-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+}
+.sister-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    padding: 30px 28px 26px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+.sister-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary);
+}
+.sister-card-teal::before {
+    background: #0f766e;
+}
+.sister-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+.sister-card-teal:hover {
+    border-color: #0f766e;
+}
+.sister-card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.sister-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+.sister-card-teal .sister-icon {
+    background: #e6f6f4;
+    color: #0f766e;
+}
+.sister-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+.sister-card-teal .sister-badge {
+    background: #e6f6f4;
+    color: #0f766e;
+}
+.sister-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    line-height: 1.3;
+}
+.sister-desc {
+    font-size: 0.92rem;
+    color: var(--text-medium);
+    line-height: 1.65;
+    margin-bottom: 18px;
+    flex: 1;
+}
+.sister-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+.sister-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-medium);
+    background: #f3f6fb;
+    border: 1px solid #e3eaf4;
+    padding: 5px 11px;
+    border-radius: 50px;
+}
+.sister-chips span i {
+    color: var(--primary);
+    font-size: 0.75rem;
+}
+.sister-card-teal .sister-chips span i {
+    color: #0f766e;
+}
+.sister-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.sister-btn-primary {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+.sister-btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(26, 86, 168, 0.25);
+}
+.sister-card-teal .sister-btn-primary {
+    background: #0f766e;
+}
+.sister-card-teal .sister-btn-primary:hover {
+    background: #115e59;
+    box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+}
+.sister-btn-primary .fa-external-link-alt {
+    font-size: 0.74rem;
+    opacity: 0.88;
+}
+.sister-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--bg-white);
+    color: var(--primary);
+    border: 1.5px solid #cbd9ee;
+    font-size: 0.83rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+.sister-btn-secondary:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+.sister-card-teal .sister-btn-secondary {
+    color: #0f766e;
+    border-color: #bfe3de;
+}
+.sister-card-teal .sister-btn-secondary:hover {
+    background: #e6f6f4;
+    border-color: #0f766e;
+}
+
+@media (max-width: 860px) {
+    .sister-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .sister-section {
+        padding: 56px 18px;
+    }
+    .sister-card {
+        padding: 24px 20px 22px;
+    }
+}
+@media (max-width: 520px) {
+    .sister-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .sister-btn-primary {
+        font-size: 0.82rem;
+        padding: 11px 12px;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+/* =============================================
    NEWS
    ============================================= */
 .news-section {
